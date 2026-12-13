@@ -1,102 +1,75 @@
 
-<div class="card hidden" id="ranking">
-<h2>🏆 Reyting</h2>
-<p id="myrank">Sizning ballingiz: 0</p>
-<p>Hozircha boshqa o‘yinchilar reytingi mavjud emas.</p>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U Õ O‘YINLAR</title>
+<style>
+body {
+  background: white;
+  color: black;
+  font-family: Arial;
+  text-align: center;
+  padding: 40px 15px;
+}
+button {
+  padding: 15px 25px;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 10px;
+}
+.channel { background: #229ED9; color: white; }
+.play { background: #18a558; color: white; }
+</style>
+</head>
+<body>
+
+<div id="welcome">
+<h1>🎮 U Õ O‘YINLAR</h1>
+<h3>O‘yinga kirish uchun kanalga obuna bo‘ling!</h3>
+
+<button class="channel"
+onclick="window.open('https://t.me/yosinbek_abdullayev','_blank')">
+📢 OBUNA BO‘LISH
+</button>
+
+<br>
+
+<button class="play" onclick="checkSubscription()">
+▶ PLAY
+</button>
+
+<p id="message"></p>
 </div>
 
-<div class="card hidden" id="invite">
-<h2>👥 Do‘st taklif qilish</h2>
-<p>Do‘stlaringizni o‘yinga taklif qiling!</p>
-<button onclick="shareGame()">📨 Taklif yuborish</button>
-</div>
-
-<div class="card hidden" id="withdraw">
-<h2>💰 Ball yechish</h2>
-<p>📢 Kanalga obuna bo‘ling:</p>
-<a href="https://t.me/yosinbek_abdullayev" target="_blank">@yosinbek_abdullayev</a>
-<h3>Minimal yechish: 500 ball</h3>
-<p>Ballaringiz: <b id="withdrawScore">0</b></p>
-<h3 id="withdrawMessage"></h3>
-<div id="paymentStep" class="hidden">
-<p>🎉 500 ballga yetdingiz!</p>
-<p>To‘lov tizimi hali ulanmagan. Hozircha pul yechish amalga oshirilmaydi.</p>
-</div>
+<div id="game" style="display:none">
+<h1>🎮 O‘YIN BOSHLANDI!</h1>
 </div>
 
 <script>
-const letters=["U","O‘","H","X","I","E","G","G‘"];
-let index=0;
-let score=Number(localStorage.getItem("gameScore")||0);
-let usedWords=JSON.parse(localStorage.getItem("usedWords")||"[]");
+async function checkSubscription() {
+  const message = document.getElementById("message");
+  message.innerText = "Obuna tekshirilmoqda...";
 
-function normalize(s){
- return s.trim().toUpperCase()
- .replace(/[ʻʼ‘’`]/g,"'")
- .replace(/Õ/g,"O'")
- .replace(/Ğ/g,"G'");
+  try {
+    const response = await fetch("/api/check-subscription");
+    const data = await response.json();
+
+    if (data.subscribed === true) {
+      document.getElementById("welcome").style.display = "none";
+      document.getElementById("game").style.display = "block";
+    } else {
+      message.innerText = "❌ Avval kanalga obuna bo‘ling!";
+    }
+  } catch (error) {
+    message.innerText = "Tekshirishda xatolik. Qayta urinib ko‘ring.";
+  }
 }
-
-function update(){
- document.getElementById("score").textContent=score;
- document.getElementById("withdrawScore").textContent=score;
- document.getElementById("myrank").textContent="Sizning ballingiz: "+score;
- document.getElementById("withdrawMessage").textContent=
- score>=500?"✅ 500 ball to‘pladingiz!":"❌ Pul yechib bo‘lmaydi, kamida 500 ball kerak.";
- document.getElementById("paymentStep").classList.toggle("hidden",score<500);
-}
-
-function checkWord(){
- const input=document.getElementById("word");
- const word=normalize(input.value);
- const letter=normalize(letters[index]);
- const msg=document.getElementById("message");
-
- if(word.length<3){
-  msg.textContent="❌ Xato! To‘liq so‘z yoz!";
-  return;
- }
- if(!word.startsWith(letter)){
-  msg.textContent="❌ Xato! "+letters[index]+" bilan boshlanadigan so‘z yoz!";
-  return;
- }
- if(usedWords.includes(word)){
-  msg.textContent="❌ Bu so‘z oldin ishlatilgan!";
-  return;
- }
-
- usedWords.push(word);
- score+=10;
- index=(index+1)%letters.length;
- localStorage.setItem("gameScore",score);
- localStorage.setItem("usedWords",JSON.stringify(usedWords));
- document.getElementById("letter").textContent=letters[index];
- msg.textContent="✅ To‘g‘ri! +10 ball";
- input.value="";
- update();
-}
-
-function show(id){
- document.querySelectorAll("#game,#ranking,#invite,#withdraw")
- .forEach(el=>el.classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
- update();
-}
-
-function shareGame(){
- const url="https://yosininstagram-ship-it.github.io/uo-uyinlar/";
- if(navigator.share){
-  navigator.share({title:"U Õ UYINLAR",text:"Keling, birga o‘ynaymiz!",url:url});
- }else{
-  alert("O‘yin havolasi: "+url);
- }
-}
-
-document.getElementById("word").addEventListener("keydown",e=>{
- if(e.key==="Enter")checkWord();
-});
-
-update();
 </script>
+
 </body>
 </html>
+
