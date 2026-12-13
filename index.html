@@ -1,23 +1,43 @@
-const CHANNEL = "@yosinbek_abdullayev";
 
-async function pulYechish(userId) {
-    const response = await fetch(
-        `https://api.telegram.org/bot${BOT_TOKEN}/getChatMember?chat_id=${CHANNEL}&user_id=${userId}`
-    );
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U Õ UYINLAR</title>
+</head>
+<body>
 
-    const data = await response.json();
+<div id="game">
+  <h2>🎮 U Õ UYINLAR</h2>
+  <p>O‘yinga xush kelibsiz!</p>
+  <button onclick="startGame()">▶️ Boshlash</button>
+</div>
 
-    if (
-        !data.ok ||
-        !["member", "administrator", "creator"].includes(data.result.status)
-    ) {
-        alert("💳 Pul yechish uchun avval kanalga obuna bo‘ling!");
-
-        // Kanalga o'tish
-        window.open("https://t.me/yosinbek_abdullayev", "_blank");
-        return;
-    }
-
-    // Obuna bo‘lgandan keyin pul yechish bo‘limini ochish
-    showWithdrawMenu();
+<script>
+function startGame() {
+  document.getElementById("game").innerHTML = `
+    <h2>🎮 U Õ UYINLAR</h2>
+    <p>O‘yin boshlandi!</p>
+    <p>Harflardan so‘z tuzing.</p>
+    <h3 id="letter">A</h3>
+    <input id="word" placeholder="So‘z yozing">
+    <button onclick="checkWord()">Tekshirish</button>
+    <p id="result"></p>
+  `;
 }
+
+function checkWord() {
+  let word = document.getElementById("word").value.trim().toLowerCase();
+  let letter = document.getElementById("letter").innerText.toLowerCase();
+
+  if(word.startsWith(letter) && word.length > 1) {
+    document.getElementById("result").innerText = "✅ To‘g‘ri!";
+  } else {
+    document.getElementById("result").innerText = "❌ Xato!";
+  }
+}
+</script>
+
+</body>
+</html>
