@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U Õ UYINLAR</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;text-align:center;padding:20px}
+.box{background:#1e293b;padding:22px;border-radius:18px;max-width:400px;margin:30px auto}
+h1{color:#38bdf8}
+.letters{font-size:30px;letter-spacing:8px;margin:25px}
+input{padding:13px;border-radius:9px;border:0;width:80%;font-size:18px}
+button{padding:12px 20px;margin:10px;background:#0284c7;color:white;border:0;border-radius:9px;font-size:17px}
+#message{color:#4ade80}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🎮 U Õ UYINLAR</h1>
+<p>Harflardan so'z tuzing!</p>
+<div class="letters" id="letters">KITOB</div>
+<input id="answer" placeholder="So'zni yozing">
+<br>
+<button onclick="check()">Tekshirish</button>
+<h2>🏆 Ball: <span id="score">0</span></h2>
+<p id="message">Boshladik!</p>
+</div>
+<script>
+let score=0;
+let words=["KITOB","MAKTAB","OLMA","UZUM","BOLA","QALAM"];
+let current=0;
+function check(){
+let a=document.getElementById("answer").value.trim().toUpperCase();
+if(a===words[current]){
+score+=10;
+document.getElementById("score").textContent=score;
+document.getElementById("message").textContent="Ajoyib! +10 ball 🎉";
+current=(current+1)%words.length;
+document.getElementById("letters").textContent=words[current];
+document.getElementById("answer").value="";
+}else{
+document.getElementById("message").textContent="Yana urinib ko'r!";
+}
+}
+</script>
+</body>
+</html>
