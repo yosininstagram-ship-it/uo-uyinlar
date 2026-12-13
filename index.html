@@ -1,75 +1,58 @@
 
+import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>U Õ O‘YINLAR</title>
-<style>
-body {
-  background: white;
-  color: black;
-  font-family: Arial;
-  text-align: center;
-  padding: 40px 15px;
-}
-button {
-  padding: 15px 25px;
-  border: none;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: bold;
-  margin: 10px;
-}
-.channel { background: #229ED9; color: white; }
-.play { background: #18a558; color: white; }
-</style>
-</head>
-<body>
+TOKEN = "BOT_TOKENINGIZ"
+GAME_URL = "https://yosininstagram-ship-it.github.io/uo-uyinlar/"
 
-<div id="welcome">
-<h1>🎮 U Õ O‘YINLAR</h1>
-<h3>O‘yinga kirish uchun kanalga obuna bo‘ling!</h3>
+bot = telebot.TeleBot(TOKEN)
 
-<button class="channel"
-onclick="window.open('https://t.me/yosinbek_abdullayev','_blank')">
-📢 OBUNA BO‘LISH
-</button>
+@bot.message_handler(commands=['start'])
+def start(message):
+    keyboard = InlineKeyboardMarkup()
+    keyboard.add(
+        InlineKeyboardButton(
+            "🎮 O‘YINNI BOSHLASH",
+            callback_data="begin"
+        )
+    )
+    bot.send_message(
+        message.chat.id,
+        "🎮 U Õ UYINLAR\n\nO‘yinga kirish uchun tugmani bosing!",
+        reply_markup=keyboard
+    )
 
-<br>
+@bot.callback_query_handler(func=lambda call: call.data == "begin")
+def begin(call):
+    keyboard = InlineKeyboardMarkup()
+    keyboard.add(
+        InlineKeyboardButton(
+            "▶️ BOSHLASH",
+            callback_data="open_play"
+        )
+    )
+    bot.edit_message_text(
+        "🎮 O‘yinni boshlashga tayyormisiz?",
+        call.message.chat.id,
+        call.message.message_id,
+        reply_markup=keyboard
+    )
 
-<button class="play" onclick="checkSubscription()">
-▶ PLAY
-</button>
+@bot.callback_query_handler(func=lambda call: call.data == "open_play")
+def open_play(call):
+    keyboard = InlineKeyboardMarkup()
+    keyboard.add(
+        InlineKeyboardButton(
+            "🚀 Open Play",
+            web_app=WebAppInfo(url=GAME_URL)
+        )
+    )
+    bot.edit_message_text(
+        "O‘yinga kirish uchun Open Play tugmasini bosing!",
+        call.message.chat.id,
+        call.message.message_id,
+        reply_markup=keyboard
+    )
 
-<p id="message"></p>
-</div>
+bot.infinity_polling()
 
-<div id="game" style="display:none">
-<h1>🎮 O‘YIN BOSHLANDI!</h1>
-</div>
-
-<script>
-async function checkSubscription() {
-  const message = document.getElementById("message");
-  message.innerText = "Obuna tekshirilmoqda...";
-
-  try {
-    const response = await fetch("/api/check-subscription");
-    const data = await response.json();
-
-    if (data.subscribed === true) {
-      document.getElementById("welcome").style.display = "none";
-      document.getElementById("game").style.display = "block";
-    } else {
-      message.innerText = "❌ Avval kanalga obuna bo‘ling!";
-    }
-  } catch (error) {
-    message.innerText = "Tekshirishda xatolik. Qayta urinib ko‘ring.";
-  }
-}
-</script>
-
-</body>
-</html>
