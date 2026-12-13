@@ -3,128 +3,99 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>U Õ UYINLAR</title>
 <style>
 body {
-  margin: 0;
   background: linear-gradient(135deg,#10152f,#252b55);
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 25px 15px;
+  color:white;text-align:center;font-family:Arial;
+  padding:20px;
 }
-h1 { color: #ffd43b; }
 .card {
-  max-width: 420px;
-  margin: 25px auto;
-  padding: 25px 18px;
-  background: #303968;
-  border-radius: 20px;
+  max-width:420px;margin:25px auto;padding:25px 15px;
+  background:#303968;border-radius:20px;
 }
-#letter {
-  font-size: 85px;
-  color: #ffd43b;
-  margin: 20px;
-  font-weight: bold;
-}
-input {
-  width: 85%;
-  padding: 15px;
-  border: none;
-  border-radius: 10px;
-  font-size: 18px;
-  text-align: center;
-}
-button {
-  padding: 13px 22px;
-  margin: 10px 5px;
-  border: none;
-  border-radius: 10px;
-  background: #ffd43b;
-  font-size: 16px;
-  font-weight: bold;
-}
-#message { font-size: 19px; min-height: 28px; }
+#letter {font-size:85px;color:#ffd43b;font-weight:bold;margin:20px}
+input {width:85%;padding:15px;border:0;border-radius:10px;font-size:18px;text-align:center}
+button {padding:14px 24px;margin:12px;border:0;border-radius:10px;background:#ffd43b;font-weight:bold;font-size:17px}
+#message {min-height:28px;font-size:19px}
 </style>
 </head>
 <body>
-
 <h1>🎮 U Õ UYINLAR</h1>
-<p>Alifbo bo‘yicha so‘z top!</p>
-
+<p>Harflarga mos yangi so‘z yoz!</p>
 <div class="card">
-  <p>Hozirgi harf:</p>
-  <div id="letter">A</div>
-
-  <input id="word" placeholder="So‘z yoz..." autocomplete="off">
-  <br>
-  <button onclick="checkWord()">Tekshirish</button>
-
-  <h3 id="message">A harfi bilan so‘z yoz!</h3>
-  <p>🏆 Ball: <span id="score">0</span></p>
-  <p>🔤 Harf: <span id="progress">1/29</span></p>
+<p>Hozirgi harf:</p>
+<div id="letter">A</div>
+<input id="word" placeholder="So‘z yoz...">
+<br>
+<button onclick="checkWord()">Tekshirish</button>
+<h3 id="message">So‘z yoz!</h3>
+<p>🏆 Ball: <span id="score">0</span></p>
+<p>🔤 <span id="progress">1/29</span></p>
 </div>
-
 <script>
 const letters = [
- "A","B","D","E","F","G","H","I","J","K",
- "L","M","N","O","P","Q","R","S","T","U",
- "V","X","Y","Z","O‘","G‘","Sh","Ch","Ng"
+"A","B","D","E","F","G","H","I","J","K",
+"L","M","N","O","P","Q","R","S","T","U",
+"V","X","Y","Z","O‘","G‘","Sh","Ch","Ng"
 ];
 
-let index = 0;
-let score = 0;
+let index=0;
+let score=0;
+let usedWords=[];
 
-function normalize(word) {
-  return word.trim().toLocaleUpperCase("uz")
-    .replace(/[ʻʼ’‘`´]/g, "'");
+function normalize(s) {
+ return s.trim().toLocaleLowerCase("uz")
+ .replace(/[ʻʼ’‘`´]/g,"'");
 }
 
 function checkWord() {
-  const input = document.getElementById("word");
-  const word = normalize(input.value);
-  const letter = normalize(letters[index]);
+ const input=document.getElementById("word");
+ const word=normalize(input.value);
+ const letter=normalize(letters[index]);
+ const msg=document.getElementById("message");
 
-  if (!word) {
-    document.getElementById("message").textContent =
-      "Avval so‘z yoz!";
-    return;
-  }
+ if(!word) {
+  msg.textContent="So‘z yoz!";
+  return;
+ }
 
-  if (!word.startsWith(letter)) {
-    document.getElementById("message").textContent =
-      "❌ Noto‘g‘ri! " + letters[index] + " harfi bilan yoz!";
-    return;
-  }
+ if(!word.startsWith(letter)) {
+  msg.textContent="❌ Xato! "+letters[index]+" harfi bilan yoz!";
+  return;
+ }
 
-  score += 10;
-  document.getElementById("score").textContent = score;
-  document.getElementById("message").textContent =
-    "✅ To‘g‘ri! +10 ball";
+ if(usedWords.includes(word)) {
+  msg.textContent="❌ Xato! Bu so‘zni oldin yozgansan!";
+  return;
+ }
 
-  index++;
+ usedWords.push(word);
+ score+=10;
+ index++;
 
-  if (index >= letters.length) {
-    document.getElementById("message").textContent =
-      "🏆 Barakalla! Alifboni tugatding!";
-    index = 0;
-  }
+ if(index>=letters.length) {
+  index=0;
+  msg.textContent="🏆 Barakalla! Alifboni tugatding!";
+ } else {
+  msg.textContent="✅ To‘g‘ri! +10 ball";
+ }
 
-  document.getElementById("letter").textContent = letters[index];
-  document.getElementById("progress").textContent =
-    (index + 1) + "/29";
-  input.value = "";
-  input.focus();
+ document.getElementById("score").textContent=score;
+ document.getElementById("letter").textContent=letters[index];
+ document.getElementById("progress").textContent=(index+1)+"/29";
+ input.value="";
+ input.focus();
 }
 
-document.getElementById("word").addEventListener("keydown", function(e) {
-  if (e.key === "Enter") checkWord();
+document.getElementById("word").addEventListener("keydown",e=>{
+ if(e.key==="Enter") checkWord();
 });
 </script>
-
 </body>
 </html>
+>
 
 
 
