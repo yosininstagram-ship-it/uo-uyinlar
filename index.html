@@ -1,48 +1,4 @@
 
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>U Õ UYINLAR</title>
-<style>
-*{box-sizing:border-box}
-body{background:#111936;color:white;text-align:center;font-family:Arial;padding:15px}
-h1{color:#ffd43b}
-.card{background:#29365f;padding:20px;border-radius:18px;margin:15px auto;max-width:420px}
-#letter{font-size:75px;color:#ffd43b;margin:15px}
-input{padding:14px;width:95%;border:0;border-radius:10px;font-size:18px;text-align:center}
-button{padding:12px 18px;margin:7px;border:0;border-radius:10px;background:#ffd43b;font-weight:bold;font-size:15px}
-.menu button{width:95%;background:#40558c;color:white}
-.hidden{display:none}
-.big{font-size:25px;color:#ffd43b}
-</style>
-</head>
-<body>
-<h1>🎮 U Õ UYINLAR</h1>
-
-<div class="card">
-<h2>🏆 Ballaringiz</h2>
-<div class="big"><span id="score">0</span> ball</div>
-</div>
-
-<div class="card" id="game">
-<h2>Hozirgi harf</h2>
-<div id="letter">U</div>
-<input id="word" placeholder="To‘liq so‘z yoz..." autocomplete="off">
-<br>
-<button onclick="checkWord()">Tekshirish</button>
-<h3 id="message">So‘z yoz!</h3>
-</div>
-
-<div class="card menu">
-<h2>📋 Bosh menyu</h2>
-<button onclick="show('game')">🎮 O‘yin</button>
-<button onclick="show('ranking')">🏆 Reyting</button>
-<button onclick="show('invite')">👥 Do‘st taklif qilish</button>
-<button onclick="show('withdraw')">💰 Ball yechish</button>
-</div>
-
 <div class="card hidden" id="ranking">
 <h2>🏆 Reyting</h2>
 <p id="myrank">Sizning ballingiz: 0</p>
@@ -51,23 +7,21 @@ button{padding:12px 18px;margin:7px;border:0;border-radius:10px;background:#ffd4
 
 <div class="card hidden" id="invite">
 <h2>👥 Do‘st taklif qilish</h2>
-<p>Do‘stlaringizga o‘yinni yuboring!</p>
+<p>Do‘stlaringizni o‘yinga taklif qiling!</p>
 <button onclick="shareGame()">📨 Taklif yuborish</button>
 </div>
 
 <div class="card hidden" id="withdraw">
 <h2>💰 Ball yechish</h2>
-<p>Minimal talab: <b>500 ball</b></p>
-<p>Sizning ballingiz: <b id="withdrawScore">0</b></p>
-<h3 id="withdrawMessage">500 ball yig‘ing!</h3>
-<p>Davom etish uchun kanalga obuna bo‘ling:</p>
-<a href="https://t.me/yosinbek_abdullayev" target="_blank" style="color:#ffd43b">
-@yosinbek_abdullayev
-</a>
-<br>
-<button onclick="withdrawCheck()">Tekshirish</button>
-<p id="withdrawResult"></p>
-<small>Bu demo bo‘lim. Haqiqiy pul to‘lovi amalga oshirilmaydi.</small>
+<p>📢 Kanalga obuna bo‘ling:</p>
+<a href="https://t.me/yosinbek_abdullayev" target="_blank">@yosinbek_abdullayev</a>
+<h3>Minimal yechish: 500 ball</h3>
+<p>Ballaringiz: <b id="withdrawScore">0</b></p>
+<h3 id="withdrawMessage"></h3>
+<div id="paymentStep" class="hidden">
+<p>🎉 500 ballga yetdingiz!</p>
+<p>To‘lov tizimi hali ulanmagan. Hozircha pul yechish amalga oshirilmaydi.</p>
+</div>
 </div>
 
 <script>
@@ -88,7 +42,8 @@ function update(){
  document.getElementById("withdrawScore").textContent=score;
  document.getElementById("myrank").textContent="Sizning ballingiz: "+score;
  document.getElementById("withdrawMessage").textContent=
- score>=500?"500 ball to‘plandi!":"500 ball yig‘ing!";
+ score>=500?"✅ 500 ball to‘pladingiz!":"❌ Pul yechib bo‘lmaydi, kamida 500 ball kerak.";
+ document.getElementById("paymentStep").classList.toggle("hidden",score<500);
 }
 
 function checkWord(){
@@ -133,17 +88,7 @@ function shareGame(){
  if(navigator.share){
   navigator.share({title:"U Õ UYINLAR",text:"Keling, birga o‘ynaymiz!",url:url});
  }else{
-  navigator.clipboard.writeText(url);
-  alert("O‘yin havolasi nusxalandi!");
- }
-}
-
-function withdrawCheck(){
- const result=document.getElementById("withdrawResult");
- if(score<500){
-  result.textContent="❌ Pul yechib bo‘lmaydi! Kamida 500 ball kerak.";
- }else{
-  result.textContent="Demo: obunani va to‘lovni haqiqiy tekshirish server orqali ulanmagan. Pul yechish hozircha mavjud emas.";
+  alert("O‘yin havolasi: "+url);
  }
 }
 
@@ -155,6 +100,7 @@ update();
 </script>
 </body>
 </html>
+
 
 
 
