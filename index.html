@@ -3,175 +3,122 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>So‘z o‘yini</title>
 <style>
 body {
-  background:#080c35;
-  color:white;
+  margin:0;
+  background:#f4f8fc;
   font-family:Arial;
   text-align:center;
-  padding:20px;
 }
-h1 {color:gold}
-.letter {
-  font-size:85px;
-  background:#5715d9;
-  border:3px solid #a65cff;
-  border-radius:22px;
-  padding:20px;
-  width:130px;
-  margin:25px auto;
-}
-input {
-  width:85%;
-  padding:16px;
-  font-size:20px;
-  border-radius:12px;
-  text-align:center;
-}
-button {
-  padding:15px 25px;
-  margin:12px;
-  border:0;
-  border-radius:12px;
-  font-size:18px;
+header {
+  background:#168cff;
+  color:white;
+  padding:17px;
+  text-align:left;
   font-weight:bold;
 }
-.check {background:#16d957;color:white}
-.home {background:#7027e9;color:white}
-.score {font-size:23px;margin:20px}
-#result {font-size:23px;margin:20px}
+h2 {color:#168cff;}
+.letter {
+  font-size:65px;
+  color:#168cff;
+  font-weight:bold;
+  margin:20px;
+}
+input {
+  width:80%;
+  padding:15px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  font-size:18px;
+}
+button {
+  padding:14px 25px;
+  border:0;
+  border-radius:10px;
+  background:#19c46b;
+  color:white;
+  font-size:17px;
+  margin:12px;
+}
+#result {
+  font-size:20px;
+  font-weight:bold;
+  margin:20px;
+}
 </style>
 </head>
 <body>
 
-<h1>👑 SO‘Z O‘YINI</h1>
+<header>🏠 Bosh sahifaga o'tish</header>
+
+<h2>SO‘Z YOZ!</h2>
 
 <div class="letter" id="letter">U</div>
 
-<h3>Shu harf bilan so‘z yozing!</h3>
-
-<input id="answer" placeholder="So‘z yozing...">
+<input id="word" placeholder="So‘z yozing">
 
 <br>
-<button class="check" onclick="checkWord()">TEKSHIRISH</button>
+<button onclick="checkWord()">Tekshirish</button>
 
 <div id="result"></div>
 
-<div class="score">
-⭐ Ball: <span id="score">0</span>
-</div>
+<h3>⭐ Ball: <span id="score">0</span></h3>
 
-<div class="score">
-🏆 Reyting: <span id="rating">0</span>
-</div>
-
-<button class="home" onclick="goHome()">Bosh sahifa</button>
+<button onclick="nextLetter()">Keyingi harf ➜</button>
 
 <script>
 const letters = ["U","O‘","H","X","I","E","G","G‘"];
-
-const words = {
-"U": [
-"uzum","uy","ukki","uka","ustoz","urug‘",
-"uzuk","ulkan","umid","un","uchuvchi"
-],
-"O‘": [
-"o‘rmon","o‘rdak","o‘rik","o‘roq","o‘quvchi",
-"o‘simlik","o‘yin","o‘choq","o‘qituvchi",
-"o‘tin","o‘ram"
-],
-"H": [
-"hokim","havo","halqa","hayot","hovli",
-"harf","hamma","hisob","hikoya","hosil",
-"hayvon","handalak"
-],
-"X": [
-"xat","xona","xurmo","xontaxta","xoji",
-"xabar","xalq","xalta","xizmat","xayol",
-"xamir","xazina"
-],
-"I": [
-"it","ipak","ilon","idish","igna",
-"inson","ish","ilm","ikki","ip"
-],
-"E": [
-"echki","eshik","elak","egizak",
-"ertak","ekin","el","erkin"
-],
-"G": [
-"gul","gilam","gilos","guvoh",
-"guruh","go‘sht","gugurt"
-],
-"G‘": [
-"g‘oz","g‘isht","g‘alla","g‘ildirak",
-"g‘uncha","g‘alaba","g‘or","g‘am"
-]
-};
-
-function normalize(word) {
- return word.toLowerCase()
- .trim()
- .replace(/[ʻʼ`'’]/g,"‘")
- .replace(/õ/g,"o‘")
- .replace(/\s+/g,"");
-}
-
 let index = 0;
 let score = 0;
 
-function checkWord() {
- const input = document.getElementById("answer");
- const result = document.getElementById("result");
-
- const value = normalize(input.value);
- const letter = letters[index];
-
- if (!value) {
-   result.innerText = "To‘liq yozing!";
-   result.style.color = "yellow";
-   return;
- }
-
- const list = words[letter].map(normalize);
-
- if (list.includes(value)) {
-   score += 5;
-
-   document.getElementById("score").innerText = score;
-   document.getElementById("rating").innerText = score;
-
-   result.innerText = "✅ To‘g‘ri! +5 ball";
-   result.style.color = "#16ff72";
-
-   index = (index + 1) % letters.length;
-
-   document.getElementById("letter").innerText =
-   letters[index];
-
-   input.value = "";
- }
- else if (list.some(word => word.startsWith(value))) {
-   result.innerText = "⚠️ To‘liq yozing!";
-   result.style.color = "yellow";
- }
- else {
-   result.innerText = "❌ Xato!";
-   result.style.color = "red";
- }
+function normalize(text) {
+  return text.trim()
+    .toLocaleLowerCase("uz")
+    .replace(/o'/g,"o‘")
+    .replace(/g'/g,"g‘");
 }
 
-function goHome() {
- index = 0;
- document.getElementById("letter").innerText = "U";
- document.getElementById("answer").value = "";
- document.getElementById("result").innerText = "";
+function checkWord() {
+  let word = normalize(document.getElementById("word").value);
+  let letter = normalize(letters[index]);
+  let result = document.getElementById("result");
+
+  if (!word) {
+    result.innerHTML = "❌ So‘z yozing!";
+    return;
+  }
+
+  if (word.length < 2) {
+    result.innerHTML = "❌ To‘liq so‘z yozing!";
+    return;
+  }
+
+  if (!word.startsWith(letter)) {
+    result.innerHTML = "❌ Bu so‘z " + letters[index] + " harfi bilan boshlanmaydi!";
+    return;
+  }
+
+  result.innerHTML = "✅ To‘g‘ri!";
+  score += 5;
+  document.getElementById("score").innerText = score;
+  document.getElementById("word").value = "";
+}
+
+function nextLetter() {
+  index++;
+  if (index >= letters.length) index = 0;
+
+  document.getElementById("letter").innerText = letters[index];
+  document.getElementById("word").value = "";
+  document.getElementById("result").innerHTML = "";
 }
 </script>
 
 </body>
 </html>
+
 
 
 
