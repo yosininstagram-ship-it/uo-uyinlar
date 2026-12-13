@@ -3,56 +3,45 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>So‘z o‘yini</title>
 <style>
 body {
-  margin: 0;
-  background: #080c35;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
+  background:#080c35;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:20px;
 }
-h1 { color: #ffd700; }
+h1 {color:gold}
 .letter {
-  font-size: 85px;
-  color: #fff;
-  background: #5715d9;
-  border: 3px solid #a65cff;
-  border-radius: 22px;
-  padding: 20px;
-  margin: 25px auto;
-  width: 130px;
+  font-size:85px;
+  background:#5715d9;
+  border:3px solid #a65cff;
+  border-radius:22px;
+  padding:20px;
+  width:130px;
+  margin:25px auto;
 }
 input {
-  width: 85%;
-  padding: 16px;
-  font-size: 20px;
-  border-radius: 12px;
-  border: 2px solid #8c4cff;
-  text-align: center;
+  width:85%;
+  padding:16px;
+  font-size:20px;
+  border-radius:12px;
+  text-align:center;
 }
 button {
-  padding: 15px 25px;
-  margin: 12px;
-  border: none;
-  border-radius: 12px;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
+  padding:15px 25px;
+  margin:12px;
+  border:0;
+  border-radius:12px;
+  font-size:18px;
+  font-weight:bold;
 }
-.check { background: #16d957; color: white; }
-.home { background: #7027e9; color: white; }
-.score {
-  font-size: 23px;
-  margin: 20px;
-}
-#result {
-  font-size: 23px;
-  font-weight: bold;
-  margin: 20px;
-}
+.check {background:#16d957;color:white}
+.home {background:#7027e9;color:white}
+.score {font-size:23px;margin:20px}
+#result {font-size:23px;margin:20px}
 </style>
 </head>
 <body>
@@ -71,89 +60,119 @@ button {
 <div id="result"></div>
 
 <div class="score">
-  ⭐ Ball: <span id="score">0</span>
+⭐ Ball: <span id="score">0</span>
 </div>
 
 <div class="score">
-  🏆 Reyting: <span id="rating">0</span>
+🏆 Reyting: <span id="rating">0</span>
 </div>
 
 <button class="home" onclick="goHome()">Bosh sahifa</button>
 
 <script>
-const letters = ["U", "O‘", "H", "X", "I", "E", "G", "G‘"];
+const letters = ["U","O‘","H","X","I","E","G","G‘"];
 
 const words = {
-  "U": ["uy", "uzum", "ukki", "uka", "ustoz", "urug‘"],
-  "O‘": ["o‘rdak", "o‘rik", "o‘roq", "o‘quvchi", "o‘simlik"],
-  "H": ["hokim", "havo", "halqa", "hayot", "hovli"],
-  "X": ["xat", "xona", "xurmo", "xontaxta"],
-  "I": ["it", "ipak", "ilon", "idish", "igna"],
-  "E": ["echki", "eshik", "elak", "egizak"],
-  "G": ["gul", "gilam", "gilos", "guvoh"],
-  "G‘": ["g‘oz", "g‘isht", "g‘alla", "g‘ildirak"]
+"U": [
+"uzum","uy","ukki","uka","ustoz","urug‘",
+"uzuk","ulkan","umid","un","uchuvchi"
+],
+"O‘": [
+"o‘rmon","o‘rdak","o‘rik","o‘roq","o‘quvchi",
+"o‘simlik","o‘yin","o‘choq","o‘qituvchi",
+"o‘tin","o‘ram"
+],
+"H": [
+"hokim","havo","halqa","hayot","hovli",
+"harf","hamma","hisob","hikoya","hosil",
+"hayvon","handalak"
+],
+"X": [
+"xat","xona","xurmo","xontaxta","xoji",
+"xabar","xalq","xalta","xizmat","xayol",
+"xamir","xazina"
+],
+"I": [
+"it","ipak","ilon","idish","igna",
+"inson","ish","ilm","ikki","ip"
+],
+"E": [
+"echki","eshik","elak","egizak",
+"ertak","ekin","el","erkin"
+],
+"G": [
+"gul","gilam","gilos","guvoh",
+"guruh","go‘sht","gugurt"
+],
+"G‘": [
+"g‘oz","g‘isht","g‘alla","g‘ildirak",
+"g‘uncha","g‘alaba","g‘or","g‘am"
+]
 };
+
+function normalize(word) {
+ return word.toLowerCase()
+ .trim()
+ .replace(/[ʻʼ`'’]/g,"‘")
+ .replace(/õ/g,"o‘")
+ .replace(/\s+/g,"");
+}
 
 let index = 0;
 let score = 0;
 
-function normalize(word) {
-  return word.toLowerCase()
-    .trim()
-    .replace(/[ʻʼ`']/g, "‘")
-    .replace(/\s+/g, "");
-}
-
 function checkWord() {
-  const input = document.getElementById("answer");
-  const result = document.getElementById("result");
+ const input = document.getElementById("answer");
+ const result = document.getElementById("result");
 
-  let value = normalize(input.value);
-  let letter = letters[index];
+ const value = normalize(input.value);
+ const letter = letters[index];
 
-  if (!value) {
-    result.innerText = "To‘liq yozing!";
-    result.style.color = "yellow";
-    return;
-  }
+ if (!value) {
+   result.innerText = "To‘liq yozing!";
+   result.style.color = "yellow";
+   return;
+ }
 
-  let list = words[letter].map(normalize);
+ const list = words[letter].map(normalize);
 
-  if (list.includes(value)) {
-    score += 5;
-    document.getElementById("score").innerText = score;
-    document.getElementById("rating").innerText = score;
+ if (list.includes(value)) {
+   score += 5;
 
-    result.innerText = "✅ To‘g‘ri! +5 ball";
-    result.style.color = "#16ff72";
+   document.getElementById("score").innerText = score;
+   document.getElementById("rating").innerText = score;
 
-    index = (index + 1) % letters.length;
+   result.innerText = "✅ To‘g‘ri! +5 ball";
+   result.style.color = "#16ff72";
 
-    document.getElementById("letter").innerText =
-      letters[index];
+   index = (index + 1) % letters.length;
 
-    input.value = "";
-  }
-  else if (list.some(word => word.startsWith(value))) {
-    result.innerText = "To‘liq yozing!";
-    result.style.color = "yellow";
-  }
-  else {
-    result.innerText = "❌ Xato!";
-    result.style.color = "red";
-  }
+   document.getElementById("letter").innerText =
+   letters[index];
+
+   input.value = "";
+ }
+ else if (list.some(word => word.startsWith(value))) {
+   result.innerText = "⚠️ To‘liq yozing!";
+   result.style.color = "yellow";
+ }
+ else {
+   result.innerText = "❌ Xato!";
+   result.style.color = "red";
+ }
 }
 
 function goHome() {
-  index = 0;
-  document.getElementById("letter").innerText = "U";
-  document.getElementById("answer").value = "";
-  document.getElementById("result").innerText = "";
+ index = 0;
+ document.getElementById("letter").innerText = "U";
+ document.getElementById("answer").value = "";
+ document.getElementById("result").innerText = "";
 }
 </script>
 
 </body>
 </html>
+
 
 
 
