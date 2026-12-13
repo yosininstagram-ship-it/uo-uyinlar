@@ -4,232 +4,206 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>So'z topish o'yini</title>
+<title>U Õ UYINLAR</title>
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
- padding:10px;
+ padding:65px 15px 20px;
+ background:#171B35;
+ color:white;
  font-family:Arial,sans-serif;
- background:#f6f3ff;
- color:#210b50;
  text-align:center;
 }
-header{
- display:flex;
- justify-content:space-between;
- gap:8px;
-}
+h1{margin:15px 0 25px}
 button{
  border:0;
+ border-radius:10px;
+ padding:14px;
+ background:#292F55;
+ color:white;
+ font-size:17px;
  cursor:pointer;
- font-weight:bold;
 }
-.top{
- background:linear-gradient(120deg,#8138ef,#4c0bc5);
- color:white;
- padding:15px 12px;
- border-radius:20px;
- font-size:14px;
+.menu button{width:100%;margin:7px 0}
+.green{background:#16A34A;width:100%}
+.panel{
+ background:#292F55;
+ border-radius:14px;
+ padding:18px;
+ margin:12px 0;
 }
-h1{
- background:linear-gradient(120deg,#8438f5,#4b0ac5);
- color:white;
- padding:25px 5px;
- border-radius:22px;
- font-size:30px;
+#homeButton{
+ position:absolute;
+ top:10px;
+ left:10px;
+ width:auto;
+ z-index:10;
 }
-.letter{
- width:200px;
- height:200px;
- margin:25px auto;
- border-radius:35px;
- background:linear-gradient(140deg,#a14aff,#4d0acb);
- color:white;
- font-size:140px;
- font-weight:bold;
- display:flex;
- justify-content:center;
- align-items:center;
- box-shadow:0 8px 0 #35108b;
-}
-h2{font-size:25px}
+#letter{font-size:65px;margin:15px}
 input{
  width:100%;
- padding:22px 15px;
- border:3px solid #aa8aff;
- border-radius:28px;
- font-size:22px;
- background:white;
- outline:none;
+ padding:14px;
+ border:0;
+ border-radius:9px;
+ font-size:18px;
+ margin:10px 0;
 }
-.check{
- width:70%;
- margin:20px auto;
- padding:20px;
- border-radius:28px;
- color:white;
- font-size:25px;
- background:linear-gradient(120deg,#8e3fff,#4c0bc5);
- box-shadow:0 6px 0 #35108b;
-}
-#message{
- min-height:48px;
- margin:18px 0;
- padding:12px;
- border-radius:20px;
- font-size:20px;
- font-weight:bold;
-}
-.stats{
- display:flex;
- gap:10px;
- margin-top:15px;
-}
-.stat{
- flex:1;
- padding:17px 5px;
- background:white;
- border:2px solid #c8b6ff;
- border-radius:25px;
- font-size:21px;
- font-weight:bold;
-}
-.invite{
- width:100%;
- padding:22px;
- margin-top:20px;
- border-radius:25px;
- color:white;
- font-size:22px;
- background:linear-gradient(120deg,#8738f3,#4a0bc4);
-}
+.hidden{display:none}
 </style>
 </head>
 <body>
 
-<header>
-<button class="top" onclick="home()">🏠 Bosh sahifaga o'tish</button>
-<button class="top" onclick="rating()">🏆 Reyting</button>
-</header>
+<button id="homeButton" class="hidden"
+onclick="showHome()">🏠 Bosh sahifa</button>
 
-<h1>So'z topish o'yini</h1>
+<h1>🎮 U Õ UYINLAR</h1>
 
-<div class="letter" id="letter">U</div>
-
-<h2 id="prompt">U harfiga so'z yozing</h2>
-
-<input id="answer" placeholder="✏️ So'zni kiriting..." autocomplete="off">
-
-<button class="check" onclick="checkWord()">✓ Tekshirish</button>
-
-<div id="message"></div>
-
-<div class="stats">
- <div class="stat">⭐ Ball:<br><span id="score">0</span></div>
- <div class="stat">🏆 Reyting<br><span id="rank">—</span></div>
+<div id="home" class="menu">
+ <div class="panel">
+  <h2>⭐ Mening ballarim</h2>
+  <h1 id="scoreHome">0</h1>
+ </div>
+ <button class="green" onclick="startGame()">🔤 O‘yinni boshlash</button>
+ <button onclick="showRanking()">🏆 Reyting</button>
+ <button onclick="invite()">👥 Odam taklif qilish</button>
+ <button onclick="showPoints()">⭐ Mening ballarim</button>
 </div>
 
-<button class="invite" onclick="invite()">👥 Odam taklif qilish</button>
+<div id="game" class="hidden">
+ <div class="panel">
+  <div id="letter">U</div>
+  <p>Shu harf bilan so‘z yozing</p>
+  <input id="answer" placeholder="So‘z yozing">
+  <button class="green" onclick="checkWord()">Tekshirish</button>
+  <p id="message"></p>
+  <h3>⭐ Ball: <span id="scoreGame">0</span></h3>
+ </div>
+</div>
+
+<div id="ranking" class="hidden">
+ <div class="panel">
+  <h2>🏆 Reyting</h2>
+  <p id="rankingText"></p>
+ </div>
+</div>
+
+<div id="points" class="hidden">
+ <div class="panel">
+  <h2>⭐ Mening ballarim</h2>
+  <h1 id="myScore">0</h1>
+ </div>
+</div>
 
 <script>
-const letters = ["U","O‘","H","X","I","E","G","G‘"];
+const levels=[
+ {letter:"U",words:["un","urdak","urik","uzum","uy","ustoz","ukam"]},
+ {letter:"O‘",words:["ordak","orik","oqituvchi"]},
+ {letter:"H",words:["havo","hayot","hovli"]},
+ {letter:"X",words:["xona","xat","xalq"]},
+ {letter:"I",words:["ilon","it","ilm"]},
+ {letter:"E",words:["eshik","elak","ekin"]},
+ {letter:"G",words:["gul","gilos","gap"]},
+ {letter:"G‘",words:["goz","galla","gisht"]}
+];
 
-const words = {
- "U":["uzum","uy","ukki","uzuk","ustoz","un","unvon","umid","ukam","ulkan"],
- "O‘":["o‘rdak","o‘rik","o‘rmon","o‘quvchi","o‘yin","o‘qituvchi","o‘choq","o‘roq"],
- "H":["hokim","hayvon","hovli","havo","hafta","halqa","hamyon","hikoya","hisob"],
- "X":["xona","xat","xalta","xurmo","xol","xarita","xizmat","xalq","xamir"],
- "I":["ilon","it","ip","igna","ism","inson","idish","ilm","iz"],
- "E":["eshik","echki","elak","ekin","ertak","egizak","ekran","etik"],
- "G":["gul","gilam","guruch","gilos","gazeta","geografiya","gulzor","gugurt"],
- "G‘":["g‘isht","g‘oz","g‘or","g‘ildirak","g‘uncha","g‘alaba","g‘alla","g‘am"]
-};
+let level=0;
+let score=Number(localStorage.getItem("score")||0);
 
-let current = 0;
-let score = 0;
-let used = [];
-
-function normalize(s){
+function norm(s){
  return s.toLowerCase().trim()
- .replace(/[ʻʼ`']/g,"‘")
- .replace(/\s+/g," ");
+ .replace(/õ/g,"o")
+ .replace(/[ʻ’‘']/g,"")
+ .replace(/\s+/g,"");
+}
+
+function hideAll(){
+ ["home","game","ranking","points"].forEach(id=>
+ document.getElementById(id).classList.add("hidden"));
+}
+
+function showHome(){
+ hideAll();
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("homeButton").classList.add("hidden");
+ document.getElementById("scoreHome").textContent=score;
+}
+
+function startGame(){
+ level=0;
+ hideAll();
+ document.getElementById("game").classList.remove("hidden");
+ document.getElementById("homeButton").classList.remove("hidden");
+ document.getElementById("scoreGame").textContent=score;
+ showLevel();
+}
+
+function showLevel(){
+ let input=document.getElementById("answer");
+ document.getElementById("message").textContent="";
+ if(level>=levels.length){
+  document.getElementById("letter").textContent="🎉";
+  document.getElementById("message").textContent="O‘yin tugadi!";
+  input.style.display="none";
+  return;
+ }
+ document.getElementById("letter").textContent=levels[level].letter;
+ input.style.display="block";
+ input.value="";
 }
 
 function checkWord(){
- const input = document.getElementById("answer");
- const value = normalize(input.value);
- const letter = letters[current];
- const list = words[letter].map(normalize);
-
- const message = document.getElementById("message");
-
- if(!value){
-  message.style.color="#d11";
-  message.textContent="So‘zni to‘liq yozing!";
+ if(level>=levels.length)return;
+ let answer=norm(document.getElementById("answer").value);
+ if(!answer){
+  document.getElementById("message").textContent="So‘z yozing!";
   return;
  }
-
- if(list.includes(value)){
-  if(used.includes(letter+":"+value)){
-   message.style.color="#d11";
-   message.textContent="Bu so‘zni oldin yozgansiz!";
-   return;
-  }
-
-  used.push(letter+":"+value);
-  score++;
-  document.getElementById("score").textContent=score;
-  message.style.color="green";
-  message.textContent="✅ To‘g‘ri! +1 ball";
-
-  current=(current+1)%letters.length;
-  setTimeout(nextLetter,900);
-  input.value="";
+ if(levels[level].words.includes(answer)){
+  score+=5;
+  localStorage.setItem("score",score);
+  document.getElementById("scoreGame").textContent=score;
+  document.getElementById("scoreHome").textContent=score;
+  document.getElementById("message").textContent="✅ To‘g‘ri! +5 ball";
+  level++;
+  setTimeout(showLevel,900);
  }else{
-  const incomplete=list.some(word=>word.startsWith(value));
-
-  message.style.color="#d11";
-  message.textContent=incomplete
-   ?"✍️ Gapni to‘liq yozing!"
-   :"❌ Xato! To‘g‘ri so‘z yozing.";
+  document.getElementById("message").textContent="❌ Xato! Qayta urinib ko‘ring.";
  }
 }
 
-function nextLetter(){
- const letter=letters[current];
- document.getElementById("letter").textContent=letter;
- document.getElementById("prompt").textContent=letter+" harfiga so‘z yozing";
- document.getElementById("message").textContent="";
+function showRanking(){
+ hideAll();
+ document.getElementById("ranking").classList.remove("hidden");
+ document.getElementById("homeButton").classList.remove("hidden");
+ document.getElementById("rankingText").textContent="Sizning ballingiz: "+score;
 }
 
-function rating(){
- document.getElementById("message").style.color="#6020c9";
- document.getElementById("message").textContent="🏆 Sizning ballingiz: "+score;
-}
-
-function home(){
- current=0;
- nextLetter();
- document.getElementById("answer").value="";
- document.getElementById("message").textContent="";
+function showPoints(){
+ hideAll();
+ document.getElementById("points").classList.remove("hidden");
+ document.getElementById("homeButton").classList.remove("hidden");
+ document.getElementById("myScore").textContent=score;
 }
 
 function invite(){
+ let link=location.href;
  if(navigator.share){
   navigator.share({
-   title:"So‘z topish o‘yini",
-   text:"Keling, birga so‘z topish o‘yinini o‘ynaymiz!"
-  });
+   title:"U Õ UYINLAR",
+   text:"O‘yinga qo‘shiling!",
+   url:link
+  }).catch(()=>{});
  }else{
-  document.getElementById("message").textContent=
-   "Do‘stlaringizga o‘yin havolasini yuboring!";
+  prompt("O‘yin havolasi:",link);
  }
 }
 
 document.getElementById("answer").addEventListener("keydown",e=>{
  if(e.key==="Enter")checkWord();
 });
+
+showHome();
 </script>
 </body>
 </html>
