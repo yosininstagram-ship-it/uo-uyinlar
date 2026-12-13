@@ -1,127 +1,38 @@
+let letters = ["U","O‘","H","X","I","E","G","G‘"];
+let current = 0;
 
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>U Õ UYINLAR</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#eef8ff;color:#092b70;font-family:Arial;text-align:center;padding:15px}
-.box{max-width:430px;margin:15px auto;background:white;border:3px solid #159bff;border-radius:25px;padding:20px;box-shadow:0 5px 18px #9bcfff}
-h1{color:#075bd5}
-.letter{font-size:100px;font-weight:bold;color:#0864ed;text-shadow:2px 4px #9bdcff}
-input{width:100%;padding:16px;border:2px solid #168cff;border-radius:18px;font-size:18px;margin:12px 0}
-button{border:0;border-radius:18px;padding:15px;margin:7px;background:#0874ed;color:white;font-size:18px;font-weight:bold;width:100%;cursor:pointer}
-.check{background:#16b844}
-.menu{background:#32c9ed;color:#073879}
-.score{background:#073cba;color:white;padding:18px;border-radius:20px;font-size:24px;margin-top:15px}
-.modal{display:none;position:fixed;inset:0;background:#001b55bb;align-items:center;justify-content:center;padding:15px}
-.modalbox{background:white;border-radius:24px;padding:25px;width:100%;max-width:390px;border:4px solid #168cff}
-.modalbox h2{color:#075bd5}
-.green{background:#16b844}
-.close{background:#64748b}
-</style>
-</head>
-<body>
-
-<div class="box">
-<h1>👑 U Õ UYINLAR</h1>
-<button onclick="location.reload()">🏠 Bosh menyu</button>
-
-<h2>Hozirgi so‘z</h2>
-<div class="letter" id="letters">KITOB</div>
-
-<input id="answer" placeholder="To‘liq so‘zni yozing...">
-<button class="check" onclick="check()">✓ Tekshirish</button>
-<p id="message">So‘zni to‘liq yozing!</p>
-
-<button class="menu" onclick="alert('Reyting: '+score+' ball')">🏆 Reyting</button>
-<button class="menu" onclick="invite()">👥 Odam taklif qilish</button>
-<button onclick="withdraw()">💰 Pul yechish</button>
-
-<div class="score">
-🏆 Ballaringiz: <span id="score">0</span> ball
-</div>
-</div>
-
-<div class="modal" id="modal">
-<div class="modalbox">
-<h2 id="modalTitle">Diqqat!</h2>
-<p id="modalText"></p>
-<button id="channelBtn" style="display:none" onclick="channel()">📢 Kanalga o‘tish</button>
-<button class="green" onclick="closeModal()">Tushunarli</button>
-</div>
-</div>
-
-<script>
-let score=Number(localStorage.getItem("gameScore")||0);
-let words=["KITOB","MAKTAB","OLMA","UZUM","BOLA","QALAM"];
-let current=0;
-
-function updateScore(){
- document.getElementById("score").textContent=score;
- localStorage.setItem("gameScore",score);
+function normalize(s) {
+  return s.trim().toUpperCase()
+    .replace(/[ʻʼ‘’`]/g, "'");
 }
 
-function check(){
- let a=document.getElementById("answer").value.trim().toUpperCase();
-
- if(a===words[current]){
-  score+=5;
-  updateScore();
-  document.getElementById("message").textContent="To‘g‘ri! +5 ball 🎉";
-  current=(current+1)%words.length;
-  document.getElementById("letters").textContent=words[current];
-  document.getElementById("answer").value="";
- }else{
-  document.getElementById("message").textContent="Xato! Qayta urinib ko‘ring.";
- }
-}
-
-function showModal(title,message,showChannel){
- document.getElementById("modalTitle").textContent=title;
- document.getElementById("modalText").textContent=message;
- document.getElementById("channelBtn").style.display=showChannel?"block":"none";
- document.getElementById("modal").style.display="flex";
-}
-
-function closeModal(){
- document.getElementById("modal").style.display="none";
-}
-
-function withdraw(){
- if(score<120){
-  showModal(
-   "Diqqat!",
-   "Sizda hali yetarli ball yo‘q! Minimal ball: 120 ball. Sizda: "+score+" ball. Yana "+(120-score)+" ball to‘plang!",
-   false
+function check() {
+  let answer = normalize(
+    document.getElementById("answer").value
   );
- }else{
-  showModal(
-   "Pul yechish",
-   "Sizda "+score+" ball bor. So‘rov haqida ma’lumot olish uchun @yosinbek_abdullayev kanaliga o‘ting.",
-   true
-  );
- }
-}
 
-function channel(){
- window.open("https://t.me/yosinbek_abdullayev","_blank");
-}
+  let letter = normalize(letters[current]);
 
-function invite(){
- if(navigator.share){
-  navigator.share({title:"U Õ UYINLAR",url:location.href});
- }else{
-  alert(location.href);
- }
-}
+  if (!answer) {
+    message.textContent = "To‘liq so‘zni yozing!";
+    return;
+  }
 
-updateScore();
-</script>
-</body>
-</html>
+  if (answer.startsWith(letter)) {
+    score += 5;
+    updateScore();
+
+    message.textContent = "To‘g‘ri! +5 ball 🎉";
+
+    current = (current + 1) % letters.length;
+    document.getElementById("letters").textContent =
+      letters[current];
+
+    document.getElementById("answer").value = "";
+  } else {
+    message.textContent = "Xato! Qayta urinib ko‘ring.";
+  }
+}
 
 
 
