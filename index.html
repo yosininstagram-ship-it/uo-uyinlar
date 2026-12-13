@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -7,70 +6,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>U Õ UYINLAR</title>
 <style>
-body{background:#151b3b;color:white;text-align:center;font-family:Arial;padding:20px}
-.card{background:#303968;padding:25px;border-radius:20px;max-width:400px;margin:25px auto}
-#letter{font-size:90px;color:#ffd43b;font-weight:bold;margin:25px}
-input{padding:15px;width:85%;font-size:18px;border:0;border-radius:10px;text-align:center}
-button{padding:14px 25px;margin:15px;background:#ffd43b;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+body {
+  background: #151b3b;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+  padding: 20px;
+}
+.card {
+  background: #303968;
+  padding: 25px 15px;
+  border-radius: 20px;
+  max-width: 400px;
+  margin: 25px auto;
+}
+#letter {
+  font-size: 90px;
+  color: #ffd43b;
+  font-weight: bold;
+  margin: 25px;
+}
+input {
+  padding: 15px;
+  width: 85%;
+  font-size: 18px;
+  border: 0;
+  border-radius: 10px;
+  text-align: center;
+}
+button {
+  padding: 14px 25px;
+  margin: 15px;
+  background: #ffd43b;
+  border: 0;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: bold;
+}
 </style>
 </head>
 <body>
+
 <h1>🎮 U Õ UYINLAR</h1>
+
 <div class="card">
-<p>Hozirgi harf:</p>
-<div id="letter">U</div>
-<input id="word" placeholder="So‘z yoz...">
-<br>
-<button onclick="checkWord()">Tekshirish</button>
-<h3 id="message">U harfi bilan so‘z yoz!</h3>
-<p>🏆 Ball: <span id="score">0</span></p>
+  <p>Hozirgi harf:</p>
+  <div id="letter">U</div>
+
+  <input id="word" placeholder="So‘z yoz...">
+  <br>
+
+  <button onclick="checkWord()">Tekshirish</button>
+
+  <h3 id="message">U harfi bilan so‘z yoz!</h3>
+  <p>🏆 Ball: <span id="score">0</span></p>
 </div>
+
 <script>
-const letters=["U","O‘"];
-let index=0;
-let score=0;
-let used=[];
+const letters = ["U", "Õ"];
 
-function norm(s){
- return s.trim().toLocaleLowerCase("uz")
- .replace(/[ʻʼ’‘`´]/g,"'");
+let index = 0;
+let score = 0;
+let usedWords = [];
+
+function normalize(word) {
+  return word.trim().toLocaleLowerCase("uz");
 }
 
-function checkWord(){
- const input=document.getElementById("word");
- const word=norm(input.value);
- const letter=norm(letters[index]);
- const msg=document.getElementById("message");
+function checkWord() {
+  const input = document.getElementById("word");
+  const word = normalize(input.value);
+  const letter = normalize(letters[index]);
+  const message = document.getElementById("message");
 
- if(!word){msg.textContent="So‘z yoz!";return;}
+  if (!word) {
+    message.textContent = "So‘z yoz!";
+    return;
+  }
 
- if(!word.startsWith(letter)){
-  msg.textContent="❌ Xato! "+letters[index]+" bilan yoz!";
-  return;
- }
+  if (!word.startsWith(letter)) {
+    message.textContent = "❌ Xato! " + letters[index] + " bilan yoz!";
+    return;
+  }
 
- if(used.includes(word)){
-  msg.textContent="❌ Xato! Bu so‘z oldin ishlatilgan!";
-  return;
- }
+  if (usedWords.includes(word)) {
+    message.textContent = "❌ Xato! Bu so‘z oldin ishlatilgan!";
+    return;
+  }
 
- used.push(word);
- score+=10;
- index=1-index;
+  usedWords.push(word);
+  score += 10;
+  index = 1 - index;
 
- document.getElementById("score").textContent=score;
- document.getElementById("letter").textContent=letters[index];
- msg.textContent="✅ To‘g‘ri! +10 ball";
- input.value="";
- input.focus();
+  document.getElementById("score").textContent = score;
+  document.getElementById("letter").textContent = letters[index];
+
+  message.textContent = "✅ To‘g‘ri! +10 ball";
+
+  input.value = "";
+  input.focus();
 }
 
-document.getElementById("word").addEventListener("keydown",e=>{
- if(e.key==="Enter")checkWord();
+document.getElementById("word").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") checkWord();
 });
 </script>
+
 </body>
 </html>
+>
 
 
 
