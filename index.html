@@ -1,58 +1,128 @@
 
-import telebot
-from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-TOKEN = "BOT_TOKENINGIZ"
-GAME_URL = "https://yosininstagram-ship-it.github.io/uo-uyinlar/"
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U Õ UYINLAR</title>
+<style>
+body {
+  background: white;
+  color: black;
+  font-family: Arial;
+  text-align: center;
+  padding: 20px;
+}
+button {
+  background: #1685ff;
+  color: white;
+  border: 0;
+  padding: 13px 20px;
+  border-radius: 10px;
+  margin: 7px;
+  font-size: 16px;
+}
+input, select {
+  padding: 13px;
+  width: 90%;
+  max-width: 300px;
+  margin: 8px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+}
+.box {
+  border: 1px solid #ddd;
+  border-radius: 15px;
+  padding: 15px;
+  margin-top: 15px;
+}
+.hidden { display:none; }
+</style>
+</head>
+<body>
 
-bot = telebot.TeleBot(TOKEN)
+<h2>🎮 U Õ UYINLAR</h2>
 
-@bot.message_handler(commands=['start'])
-def start(message):
-    keyboard = InlineKeyboardMarkup()
-    keyboard.add(
-        InlineKeyboardButton(
-            "🎮 O‘YINNI BOSHLASH",
-            callback_data="begin"
-        )
-    )
-    bot.send_message(
-        message.chat.id,
-        "🎮 U Õ UYINLAR\n\nO‘yinga kirish uchun tugmani bosing!",
-        reply_markup=keyboard
-    )
+<div id="subscribe" class="box">
+<h3>📢 Kanalga obuna bo‘ling</h3>
+<p>@yosinbek_abdullayev</p>
+<button onclick="window.open('https://t.me/yosinbek_abdullayev')">
+Obuna bo‘lish
+</button>
+<br>
+<button onclick="checkSub()">Tekshirish</button>
+<p id="subMessage"></p>
+</div>
 
-@bot.callback_query_handler(func=lambda call: call.data == "begin")
-def begin(call):
-    keyboard = InlineKeyboardMarkup()
-    keyboard.add(
-        InlineKeyboardButton(
-            "▶️ BOSHLASH",
-            callback_data="open_play"
-        )
-    )
-    bot.edit_message_text(
-        "🎮 O‘yinni boshlashga tayyormisiz?",
-        call.message.chat.id,
-        call.message.message_id,
-        reply_markup=keyboard
-    )
+<div id="game" class="hidden">
+<h3>🏆 O‘yin</h3>
+<p>Ball: <b id="points">0</b></p>
+<button onclick="addPoint()">Ball yig‘ish</button>
 
-@bot.callback_query_handler(func=lambda call: call.data == "open_play")
-def open_play(call):
-    keyboard = InlineKeyboardMarkup()
-    keyboard.add(
-        InlineKeyboardButton(
-            "🚀 Open Play",
-            web_app=WebAppInfo(url=GAME_URL)
-        )
-    )
-    bot.edit_message_text(
-        "O‘yinga kirish uchun Open Play tugmasini bosing!",
-        call.message.chat.id,
-        call.message.message_id,
-        reply_markup=keyboard
-    )
+<div class="box">
+<h3>💰 Pul yechish</h3>
+<p>Minimal: 100 ball</p>
+<button onclick="withdraw()">Pul yechish</button>
+</div>
+</div>
 
-bot.infinity_polling()
+<div id="withdrawBox" class="box hidden">
+<h3>💳 Plastik karta</h3>
+<p>Karta raqamini kiriting:</p>
+<input id="card" placeholder="8600 XXXX XXXX XXXX"
+maxlength="19">
 
+<p>Qancha pul yechmoqchisiz?</p>
+<select id="amount">
+<option value="50000">50 000 so‘m</option>
+<option value="60000">60 000 so‘m</option>
+<option value="70000">70 000 so‘m</option>
+</select>
+<br>
+<button onclick="sendRequest()">So‘rov yuborish</button>
+<p id="result"></p>
+</div>
+
+<script>
+let points = 0;
+
+function checkSub() {
+  document.getElementById("subMessage").innerText =
+  "Obuna tekshiruvi uchun Telegram bot ulanishi kerak.";
+}
+
+// O‘yin egasi uchun maxsus ruxsat
+const OWNER_ID = "OWNER_TELEGRAM_ID";
+
+function addPoint() {
+  points++;
+  document.getElementById("points").innerText = points;
+}
+
+function withdraw() {
+  if(points < 100) {
+    alert("Pul yechish uchun kamida 100 ball kerak!");
+    return;
+  }
+  document.getElementById("withdrawBox").classList.remove("hidden");
+}
+
+function sendRequest() {
+  const card = document.getElementById("card").value.replace(/\s/g,"");
+  const amount = document.getElementById("amount").value;
+
+  if(!/^\d{16}$/.test(card)) {
+    alert("16 xonali karta raqamini kiriting!");
+    return;
+  }
+
+  document.getElementById("result").innerText =
+  "So‘rovingiz qabul qilindi. Admin tekshiruvini kuting.";
+
+  // Haqiqiy to‘lov va ball tekshiruvi serverda bajarilishi kerak.
+}
+</script>
+</div>
+</body>
+</html>
