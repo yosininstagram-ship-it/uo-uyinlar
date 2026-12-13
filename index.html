@@ -5,39 +5,63 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>U Õ UYINLAR</title>
+<style>
+body {
+  background: white;
+  color: black;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  margin: 0;
+  padding: 25px;
+}
+#game {
+  background: white;
+  color: black;
+}
+button {
+  background: white;
+  color: black;
+  border: 2px solid black;
+  border-radius: 10px;
+  padding: 12px 25px;
+  margin: 10px;
+  font-size: 17px;
+}
+input {
+  background: white;
+  color: black;
+  border: 1px solid black;
+  padding: 12px;
+  border-radius: 8px;
+}
+</style>
 </head>
 <body>
-
 <div id="game">
-  <h2>🎮 U Õ UYINLAR</h2>
-  <p>O‘yinga xush kelibsiz!</p>
-  <button onclick="startGame()">▶️ Boshlash</button>
+<h2>🎮 U Õ UYINLAR</h2>
+<p>O‘yinga xush kelibsiz!</p>
+<button onclick="startGame()">▶️ Boshlash</button>
 </div>
 
 <script>
 function startGame() {
-  document.getElementById("game").innerHTML = `
-    <h2>🎮 U Õ UYINLAR</h2>
-    <p>O‘yin boshlandi!</p>
-    <p>Harflardan so‘z tuzing.</p>
-    <h3 id="letter">A</h3>
-    <input id="word" placeholder="So‘z yozing">
-    <button onclick="checkWord()">Tekshirish</button>
-    <p id="result"></p>
-  `;
+document.getElementById("game").innerHTML = `
+<h2>🎮 U Õ UYINLAR</h2>
+<p>O‘yin boshlandi!</p>
+<p>Harflardan so‘z tuzing.</p>
+<h3 id="letter">A</h3>
+<input id="word" placeholder="So‘z yozing">
+<button onclick="checkWord()">Tekshirish</button>
+<p id="result"></p>
+`;
 }
-
 function checkWord() {
-  let word = document.getElementById("word").value.trim().toLowerCase();
-  let letter = document.getElementById("letter").innerText.toLowerCase();
-
-  if(word.startsWith(letter) && word.length > 1) {
-    document.getElementById("result").innerText = "✅ To‘g‘ri!";
-  } else {
-    document.getElementById("result").innerText = "❌ Xato!";
-  }
+let word = document.getElementById("word").value.trim().toLowerCase();
+let letter = document.getElementById("letter").innerText.toLowerCase();
+document.getElementById("result").innerText =
+word.startsWith(letter) && word.length > 1 ? "✅ To‘g‘ri!" : "❌ Xato!";
 }
 </script>
-
 </body>
 </html>
+
