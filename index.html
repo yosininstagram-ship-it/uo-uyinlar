@@ -3,210 +3,170 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>U Õ UYINLAR</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- padding:65px 15px 20px;
- background:#171B35;
- color:white;
- font-family:Arial,sans-serif;
- text-align:center;
+ margin:0;padding:15px;
+ background:#fff;color:#123b83;
+ font-family:Arial,sans-serif;text-align:center;
 }
-h1{margin:15px 0 25px}
-button{
- border:0;
- border-radius:10px;
- padding:14px;
- background:#292F55;
- color:white;
- font-size:17px;
- cursor:pointer;
+h1{font-size:36px;color:#0755d9;text-shadow:1px 3px 4px #b8dcff}
+.card{
+ background:#fff;border:2px solid #a8d8ff;
+ border-radius:28px;padding:18px;
+ margin:15px auto;max-width:500px;
+ box-shadow:0 4px 14px #cce8ff;
 }
-.menu button{width:100%;margin:7px 0}
-.green{background:#16A34A;width:100%}
-.panel{
- background:#292F55;
- border-radius:14px;
- padding:18px;
- margin:12px 0;
-}
-#homeButton{
- position:absolute;
- top:10px;
- left:10px;
- width:auto;
- z-index:10;
-}
-#letter{font-size:65px;margin:15px}
-input{
- width:100%;
- padding:14px;
- border:0;
- border-radius:9px;
- font-size:18px;
+.score{
+ background:linear-gradient(#16baff,#0645df);
+ color:white;border-radius:35px;
+ padding:12px;font-size:36px;font-weight:bold;
  margin:10px 0;
 }
-.hidden{display:none}
+.heading{
+ background:linear-gradient(#10baff,#0645df);
+ color:white;border-radius:35px;
+ padding:12px;font-size:28px;font-weight:bold;
+}
+.letter{
+ font-size:150px;font-weight:bold;
+ color:#0875ff;
+ text-shadow:3px 5px 3px #8bcaff;
+ margin:10px;
+}
+input{
+ width:100%;padding:20px;
+ border:3px solid #399cff;
+ border-radius:35px;font-size:22px;
+ text-align:center;outline:none;
+}
+button{
+ border:0;border-radius:35px;
+ padding:17px;font-size:22px;
+ font-weight:bold;cursor:pointer;
+}
+.check{
+ width:100%;margin-top:18px;
+ background:linear-gradient(#fff45b,#ffb900);
+ color:#513000;border:2px solid #ff9d00;
+}
+.menu{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:10px;margin-top:15px;
+}
+.menu button{
+ background:#dff2ff;color:#0645a0;
+ border:2px solid #a8d8ff;
+ min-height:125px;font-size:18px;
+}
+.withdraw{
+ width:100%;margin-top:15px;
+ background:#bdeaff;color:#0645a0;
+ border:2px solid #399cff;
+}
+#message{font-size:19px;font-weight:bold;margin:12px}
 </style>
 </head>
 <body>
 
-<button id="homeButton" class="hidden"
-onclick="showHome()">🏠 Bosh sahifa</button>
+<h1>👑 U Õ UYINLAR ⚙️</h1>
 
-<h1>🎮 U Õ UYINLAR</h1>
-
-<div id="home" class="menu">
- <div class="panel">
-  <h2>⭐ Mening ballarim</h2>
-  <h1 id="scoreHome">0</h1>
- </div>
- <button class="green" onclick="startGame()">🔤 O‘yinni boshlash</button>
- <button onclick="showRanking()">🏆 Reyting</button>
- <button onclick="invite()">👥 Odam taklif qilish</button>
- <button onclick="showPoints()">⭐ Mening ballarim</button>
+<div class="card">
+ <h2>🏆 Ballaringiz</h2>
+ <div class="score" id="score">0 ball</div>
 </div>
 
-<div id="game" class="hidden">
- <div class="panel">
-  <div id="letter">U</div>
-  <p>Shu harf bilan so‘z yozing</p>
-  <input id="answer" placeholder="So‘z yozing">
-  <button class="green" onclick="checkWord()">Tekshirish</button>
-  <p id="message"></p>
-  <h3>⭐ Ball: <span id="scoreGame">0</span></h3>
+<div class="card">
+ <div class="heading">Hozirgi harf</div>
+ <div class="letter" id="letter">U</div>
+ <input id="word" placeholder="To‘liq so‘zni yozing...">
+ <button class="check" onclick="checkWord()">✔️ Tekshirish</button>
+ <div id="message"></div>
+</div>
+
+<div class="card">
+ <div class="heading">🏠 Bosh menyu</div>
+ <div class="menu">
+  <button onclick="showGame()">🎮<br>O‘yin</button>
+  <button onclick="showRanking()">🏆<br>Reyting</button>
+  <button onclick="invite()">👥<br>Odam taklif qilish</button>
  </div>
 </div>
 
-<div id="ranking" class="hidden">
- <div class="panel">
-  <h2>🏆 Reyting</h2>
-  <p id="rankingText"></p>
- </div>
-</div>
-
-<div id="points" class="hidden">
- <div class="panel">
-  <h2>⭐ Mening ballarim</h2>
-  <h1 id="myScore">0</h1>
- </div>
-</div>
+<button class="withdraw" onclick="withdraw()">💰 Pul yechish　❯</button>
 
 <script>
-const levels=[
- {letter:"U",words:["un","urdak","urik","uzum","uy","ustoz","ukam"]},
- {letter:"O‘",words:["ordak","orik","oqituvchi"]},
- {letter:"H",words:["havo","hayot","hovli"]},
- {letter:"X",words:["xona","xat","xalq"]},
- {letter:"I",words:["ilon","it","ilm"]},
- {letter:"E",words:["eshik","elak","ekin"]},
- {letter:"G",words:["gul","gilos","gap"]},
- {letter:"G‘",words:["goz","galla","gisht"]}
-];
-
-let level=0;
+const letters=["U","O‘","H","X","I","E","G","G‘"];
+let index=0;
 let score=Number(localStorage.getItem("score")||0);
+let used=JSON.parse(localStorage.getItem("usedWords")||"[]");
 
-function norm(s){
- return s.toLowerCase().trim()
- .replace(/õ/g,"o")
- .replace(/[ʻ’‘']/g,"")
- .replace(/\s+/g,"");
+function update(){
+ document.getElementById("score").textContent=score+" ball";
+ document.getElementById("letter").textContent=letters[index];
 }
-
-function hideAll(){
- ["home","game","ranking","points"].forEach(id=>
- document.getElementById(id).classList.add("hidden"));
+function normalize(s){
+ return s.trim().toUpperCase()
+ .replace(/[ʻʼ‘’`]/g,"'")
+ .replace(/Õ/g,"O'")
+ .replace(/Ğ/g,"G'");
 }
-
-function showHome(){
- hideAll();
- document.getElementById("home").classList.remove("hidden");
- document.getElementById("homeButton").classList.add("hidden");
- document.getElementById("scoreHome").textContent=score;
-}
-
-function startGame(){
- level=0;
- hideAll();
- document.getElementById("game").classList.remove("hidden");
- document.getElementById("homeButton").classList.remove("hidden");
- document.getElementById("scoreGame").textContent=score;
- showLevel();
-}
-
-function showLevel(){
- let input=document.getElementById("answer");
- document.getElementById("message").textContent="";
- if(level>=levels.length){
-  document.getElementById("letter").textContent="🎉";
-  document.getElementById("message").textContent="O‘yin tugadi!";
-  input.style.display="none";
-  return;
- }
- document.getElementById("letter").textContent=levels[level].letter;
- input.style.display="block";
- input.value="";
-}
-
 function checkWord(){
- if(level>=levels.length)return;
- let answer=norm(document.getElementById("answer").value);
- if(!answer){
-  document.getElementById("message").textContent="So‘z yozing!";
-  return;
- }
- if(levels[level].words.includes(answer)){
-  score+=5;
-  localStorage.setItem("score",score);
-  document.getElementById("scoreGame").textContent=score;
-  document.getElementById("scoreHome").textContent=score;
-  document.getElementById("message").textContent="✅ To‘g‘ri! +5 ball";
-  level++;
-  setTimeout(showLevel,900);
- }else{
-  document.getElementById("message").textContent="❌ Xato! Qayta urinib ko‘ring.";
- }
-}
+ let input=document.getElementById("word");
+ let word=normalize(input.value);
+ let letter=normalize(letters[index]);
+ let msg=document.getElementById("message");
 
+ if(word.length<3){
+  msg.textContent="❌ So‘zni to‘liq yozing!";
+  msg.style.color="red";return;
+ }
+ if(!word.startsWith(letter)){
+  msg.textContent="❌ Xato! Hozirgi harf: "+letters[index];
+  msg.style.color="red";return;
+ }
+ if(used.includes(word)){
+  msg.textContent="❌ Bu so‘z oldin yozilgan!";
+  msg.style.color="red";return;
+ }
+ used.push(word);
+ score+=10;
+ localStorage.setItem("score",score);
+ localStorage.setItem("usedWords",JSON.stringify(used));
+ index=(index+1)%letters.length;
+ msg.textContent="✅ To‘g‘ri! +10 ball";
+ msg.style.color="green";
+ input.value="";
+ update();
+}
+function showGame(){
+ document.getElementById("word").focus();
+}
 function showRanking(){
- hideAll();
- document.getElementById("ranking").classList.remove("hidden");
- document.getElementById("homeButton").classList.remove("hidden");
- document.getElementById("rankingText").textContent="Sizning ballingiz: "+score;
+ alert("🏆 Reyting\nSizning ballingiz: "+score);
 }
-
-function showPoints(){
- hideAll();
- document.getElementById("points").classList.remove("hidden");
- document.getElementById("homeButton").classList.remove("hidden");
- document.getElementById("myScore").textContent=score;
-}
-
 function invite(){
- let link=location.href;
+ let url="https://yosininstagram-ship-it.github.io/uo-uyinlar/";
  if(navigator.share){
-  navigator.share({
-   title:"U Õ UYINLAR",
-   text:"O‘yinga qo‘shiling!",
-   url:link
-  }).catch(()=>{});
+  navigator.share({title:"U Õ UYINLAR",url:url});
  }else{
-  prompt("O‘yin havolasi:",link);
+  alert("O‘yinga taklif havolasi:\n"+url);
  }
 }
-
-document.getElementById("answer").addEventListener("keydown",e=>{
- if(e.key==="Enter")checkWord();
-});
-
-showHome();
+function withdraw(){
+ if(score<100){
+  alert("Pul yechish uchun kamida 100 ball kerak. Sizda "+score+" ball bor.");
+ }else{
+  alert("Sizda 100 yoki undan ko‘p ball bor. Haqiqiy pul to‘lovi hali ulanmagan.");
+ }
+}
+update();
 </script>
 </body>
 </html>
+
 
 
 
