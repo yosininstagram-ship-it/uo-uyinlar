@@ -1,183 +1,131 @@
 
-  
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>U Õ UYINLAR</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;padding:20px 12px;
- background:linear-gradient(140deg,#080e25,#263b72);
- color:white;font-family:Arial;text-align:center;
+body {
+  margin: 0;
+  background: linear-gradient(135deg,#10152f,#252b55);
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 25px 15px;
 }
-.game{
- max-width:430px;margin:25px auto;padding:25px 18px;
- background:#172547;border:1px solid #40558b;
- border-radius:25px;box-shadow:0 10px 35px #0008;
+h1 { color: #ffd43b; }
+.card {
+  max-width: 420px;
+  margin: 25px auto;
+  padding: 25px 18px;
+  background: #303968;
+  border-radius: 20px;
 }
-h1{color:#ffd43b;font-size:32px}
-.score{font-size:23px;color:#50e3a4}
-.record{color:#ffd43b}
-.letters{
- font-size:34px;font-weight:bold;letter-spacing:5px;
- margin:30px 0;padding:20px 5px;
- background:#293c69;border-radius:15px;
- overflow-wrap:anywhere;
+#letter {
+  font-size: 85px;
+  color: #ffd43b;
+  margin: 20px;
+  font-weight: bold;
 }
-input{
- width:100%;padding:16px;border:0;border-radius:12px;
- font-size:20px;text-align:center;
+input {
+  width: 85%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  text-align: center;
 }
-button{
- background:#ffd43b;color:#172547;border:0;
- padding:14px 22px;border-radius:12px;
- font-size:17px;font-weight:bold;margin:12px 3px;
+button {
+  padding: 13px 22px;
+  margin: 10px 5px;
+  border: none;
+  border-radius: 10px;
+  background: #ffd43b;
+  font-size: 16px;
+  font-weight: bold;
 }
-#message{min-height:28px;font-size:18px}
-.small{color:#b9c9ed}
+#message { font-size: 19px; min-height: 28px; }
 </style>
 </head>
 <body>
-<div class="game">
+
 <h1>🎮 U Õ UYINLAR</h1>
-<p class="small">Cheksiz so‘z topish o‘yini</p>
+<p>Alifbo bo‘yicha so‘z top!</p>
 
-<div class="score">🏆 Ball: <span id="score">0</span></div>
-<p class="record">🥇 Rekord: <span id="record">0</span></p>
-<p>⭐ Bosqich: <span id="level">1</span></p>
-<p id="difficulty">🟢 OSON</p>
+<div class="card">
+  <p>Hozirgi harf:</p>
+  <div id="letter">A</div>
 
-<h3>Harflardan so‘z tuz!</h3>
-<div class="letters" id="letters">O‘QUVCHI</div>
+  <input id="word" placeholder="So‘z yoz..." autocomplete="off">
+  <br>
+  <button onclick="checkWord()">Tekshirish</button>
 
-<input id="answer" placeholder="So‘zni yozing"
-autocomplete="off">
-<br>
-<button onclick="check()">TEKSHIRISH</button>
-<button onclick="nextWord()">O‘TKAZISH</button>
-
-<p id="message"></p>
-<p class="small">Har to‘g‘ri javob = 10 ball</p>
+  <h3 id="message">A harfi bilan so‘z yoz!</h3>
+  <p>🏆 Ball: <span id="score">0</span></p>
+  <p>🔤 Harf: <span id="progress">1/29</span></p>
 </div>
 
 <script>
-const words = {
- easy:[
- "UZUM","QULOQ","QULUPNAY","O‘QUVCHI",
- "TO‘QUVCHI","QO‘LQOP","O‘YIN","BULOQ",
- "TUXUM","QUTI","QO‘ZI","UZOQ",
- "O‘RTOQ","QURT","QUM","QO‘Y"
- ],
- medium:[
- "O‘QITUVCHI","TO‘QIMA","QO‘NG‘IROQ",
- "QO‘RQINCH","QUTQARUV","QO‘SHQIN",
- "QO‘SHUV","QURILISH","MUHABBAT",
- "MUVOZANAT","QO‘SHIQ","QO‘ZIQORIN",
- "O‘ZBEKISTON","QO‘RIQCHI"
- ],
- hard:[
- "MUVaffaqiyat","QO‘SHIMCHALAR",
- "TUSHUNMOVCHILIK","MUVOFIQLASHTIRISH",
- "O‘QITUVCHILAR","QONUNCHILIK",
- "QO‘SHIMCHALASH","TUSHUNTIRISH",
- "QURILISHCHILAR","O‘RGANUVCHILAR"
- ]
-};
+const letters = [
+ "A","B","D","E","F","G","H","I","J","K",
+ "L","M","N","O","P","Q","R","S","T","U",
+ "V","X","Y","Z","O‘","G‘","Sh","Ch","Ng"
+];
 
-let score=0,level=1;
-let current="",pool=[],used=[];
+let index = 0;
+let score = 0;
 
-function clean(s){
- return s.toLocaleUpperCase("uz-UZ")
- .replace(/ʻ|’|`|'/g,"‘").replace(/\s/g,"");
+function normalize(word) {
+  return word.trim().toLocaleUpperCase("uz")
+    .replace(/[ʻʼ’‘`´]/g, "'");
 }
 
-function shuffle(word){
- let a=Array.from(word);
- for(let i=a.length-1;i>0;i--){
- let j=Math.floor(Math.random()*(i+1));
- [a[i],a[j]]=[a[j],a[i]];
- }
- return a.join("");
+function checkWord() {
+  const input = document.getElementById("word");
+  const word = normalize(input.value);
+  const letter = normalize(letters[index]);
+
+  if (!word) {
+    document.getElementById("message").textContent =
+      "Avval so‘z yoz!";
+    return;
+  }
+
+  if (!word.startsWith(letter)) {
+    document.getElementById("message").textContent =
+      "❌ Noto‘g‘ri! " + letters[index] + " harfi bilan yoz!";
+    return;
+  }
+
+  score += 10;
+  document.getElementById("score").textContent = score;
+  document.getElementById("message").textContent =
+    "✅ To‘g‘ri! +10 ball";
+
+  index++;
+
+  if (index >= letters.length) {
+    document.getElementById("message").textContent =
+      "🏆 Barakalla! Alifboni tugatding!";
+    index = 0;
+  }
+
+  document.getElementById("letter").textContent = letters[index];
+  document.getElementById("progress").textContent =
+    (index + 1) + "/29";
+  input.value = "";
+  input.focus();
 }
 
-function getDifficulty(){
- if(level<=10)return "easy";
- if(level<=25)return "medium";
- return "hard";
-}
-
-function newPool(){
- let type=getDifficulty();
- pool=[...words[type]];
- for(let i=pool.length-1;i>0;i--){
- let j=Math.floor(Math.random()*(i+1));
- [pool[i],pool[j]]=[pool[j],pool[i]];
- }
- used=[];
-}
-
-function nextWord(){
- if(pool.length===0 || used.length>=pool.length){
- newPool();
- }
- let available=pool.filter(w=>!used.includes(w));
- current=available[0];
- used.push(current);
-
- let mixed=shuffle(current);
- while(mixed===current && Array.from(current).length>1){
- mixed=shuffle(current);
- }
-
- document.getElementById("letters").textContent=mixed;
- document.getElementById("answer").value="";
- document.getElementById("message").textContent="";
- document.getElementById("answer").focus();
- update();
-}
-
-function check(){
- let answer=clean(document.getElementById("answer").value);
- if(!answer)return;
-
- if(answer===clean(current)){
- score+=10;
- level++;
- document.getElementById("score").textContent=score;
- document.getElementById("message").textContent="🎉 BARAKALLA! +10 BALL";
- let record=Number(localStorage.getItem("uoRecord")||0);
- if(score>record){
- localStorage.setItem("uoRecord",score);
- }
- update();
- setTimeout(nextWord,650);
- }else{
- document.getElementById("message").textContent=
- "❌ Noto‘g‘ri! Yana urinib ko‘r!";
- }
-}
-
-function update(){
- document.getElementById("level").textContent=level;
- document.getElementById("record").textContent=
- localStorage.getItem("uoRecord")||0;
-
- let type=getDifficulty();
- let names={easy:"🟢 OSON",medium:"🟡 O‘RTACHA",hard:"🔴 QIYIN"};
- document.getElementById("difficulty").textContent=names[type];
-}
-
-document.getElementById("answer").addEventListener("keydown",e=>{
- if(e.key==="Enter")check();
+document.getElementById("word").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") checkWord();
 });
-
-update();
-nextWord();
 </script>
+
 </body>
 </html>
+
+
+
 
