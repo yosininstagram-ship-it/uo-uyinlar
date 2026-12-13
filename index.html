@@ -35,7 +35,9 @@ function normalize(s){
  return s.trim().toUpperCase()
  .replace(/[ʻʼ‘’`]/g,"'")
  .replace(/Õ/g,"O'")
- .replace(/Ğ/g,"G'");
+ .replace(/Ğ/g,"G'")
+ .replace(/O'/g,"O'")
+ .replace(/G'/g,"G'");
 }
 
 function checkWord(){
@@ -77,6 +79,7 @@ document.getElementById("word").addEventListener("keydown",e=>{
 </script>
 </body>
 </html>
+
 
 
  
