@@ -1,12 +1,8 @@
-<script>
-const OWNER_ID = "BU_YERGA_EGASINING_ID";
+const OWNER_ID = 123456789; // Bu yerga o'z Telegram ID'ingni yoz
 const CHANNEL = "@yosinbek_abdullayev";
 
-function checkAccess(userId, isSubscribed) {
-  if (String(userId) === OWNER_ID) {
-    return true;
-  }
-
-  return isSubscribed;
+if (userId === OWNER_ID) {
+    startGame();
+} else {
+    checkSubscription(userId, CHANNEL);
 }
-</script>
