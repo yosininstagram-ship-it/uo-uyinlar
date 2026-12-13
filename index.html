@@ -1,123 +1,24 @@
 
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>So‘z o‘yini</title>
-<style>
-body {
-  margin:0;
-  background:#f4f8fc;
-  font-family:Arial;
-  text-align:center;
-}
-header {
-  background:#168cff;
-  color:white;
-  padding:17px;
-  text-align:left;
-  font-weight:bold;
-}
-h2 {color:#168cff;}
-.letter {
-  font-size:65px;
-  color:#168cff;
-  font-weight:bold;
-  margin:20px;
-}
-input {
-  width:80%;
-  padding:15px;
-  border:1px solid #ccc;
-  border-radius:10px;
-  font-size:18px;
-}
-button {
-  padding:14px 25px;
-  border:0;
-  border-radius:10px;
-  background:#19c46b;
-  color:white;
-  font-size:17px;
-  margin:12px;
-}
-#result {
-  font-size:20px;
-  font-weight:bold;
-  margin:20px;
-}
-</style>
-</head>
-<body>
-
-<header>🏠 Bosh sahifaga o'tish</header>
-
-<h2>SO‘Z YOZ!</h2>
-
-<div class="letter" id="letter">U</div>
-
-<input id="word" placeholder="So‘z yozing">
-
-<br>
-<button onclick="checkWord()">Tekshirish</button>
-
-<div id="result"></div>
-
-<h3>⭐ Ball: <span id="score">0</span></h3>
-
-<button onclick="nextLetter()">Keyingi harf ➜</button>
-
-<script>
-const letters = ["U","O‘","H","X","I","E","G","G‘"];
-let index = 0;
-let score = 0;
-
-function normalize(text) {
-  return text.trim()
-    .toLocaleLowerCase("uz")
-    .replace(/o'/g,"o‘")
-    .replace(/g'/g,"g‘");
+.bottom-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 12px auto;
 }
 
-function checkWord() {
-  let word = normalize(document.getElementById("word").value);
-  let letter = normalize(letters[index]);
-  let result = document.getElementById("result");
-
-  if (!word) {
-    result.innerHTML = "❌ So‘z yozing!";
-    return;
-  }
-
-  if (word.length < 2) {
-    result.innerHTML = "❌ To‘liq so‘z yozing!";
-    return;
-  }
-
-  if (!word.startsWith(letter)) {
-    result.innerHTML = "❌ Bu so‘z " + letters[index] + " harfi bilan boshlanmaydi!";
-    return;
-  }
-
-  result.innerHTML = "✅ To‘g‘ri!";
-  score += 5;
-  document.getElementById("score").innerText = score;
-  document.getElementById("word").value = "";
+.bottom-menu button {
+  width: 75%;
+  min-height: 48px;
+  padding: 7px;
+  border: 2px solid #248cff;
+  border-radius: 7px;
+  background: #e8f3ff;
+  color: #123d83;
+  font-size: 14px;
+  font-weight: bold;
 }
 
-function nextLetter() {
-  index++;
-  if (index >= letters.length) index = 0;
-
-  document.getElementById("letter").innerText = letters[index];
-  document.getElementById("word").value = "";
-  document.getElementById("result").innerHTML = "";
-}
-</script>
-
-</body>
-</html>
 
 
 
