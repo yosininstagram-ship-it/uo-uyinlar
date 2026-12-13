@@ -4,81 +4,158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>U O‘ UYINLAR</title>
+<title>U Õ UYINLAR</title>
 <style>
-body{background:#151b3b;color:white;text-align:center;font-family:Arial;padding:20px}
-.card{background:#303968;padding:25px 15px;border-radius:20px;max-width:400px;margin:25px auto}
-#letter{font-size:75px;color:#ffd43b;font-weight:bold;margin:25px}
-input{padding:15px;width:85%;font-size:18px;border:0;border-radius:10px;text-align:center}
-button{padding:14px 25px;margin:15px;background:#ffd43b;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+*{box-sizing:border-box}
+body{background:#111936;color:white;text-align:center;font-family:Arial;padding:15px}
+h1{color:#ffd43b}
+.card{background:#29365f;padding:20px;border-radius:18px;margin:15px auto;max-width:420px}
+#letter{font-size:75px;color:#ffd43b;margin:15px}
+input{padding:14px;width:95%;border:0;border-radius:10px;font-size:18px;text-align:center}
+button{padding:12px 18px;margin:7px;border:0;border-radius:10px;background:#ffd43b;font-weight:bold;font-size:15px}
+.menu button{width:95%;background:#40558c;color:white}
+.hidden{display:none}
+.big{font-size:25px;color:#ffd43b}
 </style>
 </head>
 <body>
-<h1>🎮 U O‘ UYINLAR</h1>
+<h1>🎮 U Õ UYINLAR</h1>
+
 <div class="card">
-<p>Hozirgi harf:</p>
+<h2>🏆 Ballaringiz</h2>
+<div class="big"><span id="score">0</span> ball</div>
+</div>
+
+<div class="card" id="game">
+<h2>Hozirgi harf</h2>
 <div id="letter">U</div>
 <input id="word" placeholder="To‘liq so‘z yoz..." autocomplete="off">
 <br>
 <button onclick="checkWord()">Tekshirish</button>
 <h3 id="message">So‘z yoz!</h3>
-<p>🏆 Ball: <span id="score">0</span></p>
+</div>
+
+<div class="card menu">
+<h2>📋 Bosh menyu</h2>
+<button onclick="show('game')">🎮 O‘yin</button>
+<button onclick="show('ranking')">🏆 Reyting</button>
+<button onclick="show('invite')">👥 Do‘st taklif qilish</button>
+<button onclick="show('withdraw')">💰 Ball yechish</button>
+</div>
+
+<div class="card hidden" id="ranking">
+<h2>🏆 Reyting</h2>
+<p id="myrank">Sizning ballingiz: 0</p>
+<p>Hozircha boshqa o‘yinchilar reytingi mavjud emas.</p>
+</div>
+
+<div class="card hidden" id="invite">
+<h2>👥 Do‘st taklif qilish</h2>
+<p>Do‘stlaringizga o‘yinni yuboring!</p>
+<button onclick="shareGame()">📨 Taklif yuborish</button>
+</div>
+
+<div class="card hidden" id="withdraw">
+<h2>💰 Ball yechish</h2>
+<p>Minimal talab: <b>500 ball</b></p>
+<p>Sizning ballingiz: <b id="withdrawScore">0</b></p>
+<h3 id="withdrawMessage">500 ball yig‘ing!</h3>
+<p>Davom etish uchun kanalga obuna bo‘ling:</p>
+<a href="https://t.me/yosinbek_abdullayev" target="_blank" style="color:#ffd43b">
+@yosinbek_abdullayev
+</a>
+<br>
+<button onclick="withdrawCheck()">Tekshirish</button>
+<p id="withdrawResult"></p>
+<small>Bu demo bo‘lim. Haqiqiy pul to‘lovi amalga oshirilmaydi.</small>
 </div>
 
 <script>
 const letters=["U","O‘","H","X","I","E","G","G‘"];
 let index=0;
-let score=0;
-let usedWords=[];
+let score=Number(localStorage.getItem("gameScore")||0);
+let usedWords=JSON.parse(localStorage.getItem("usedWords")||"[]");
 
 function normalize(s){
  return s.trim().toUpperCase()
  .replace(/[ʻʼ‘’`]/g,"'")
  .replace(/Õ/g,"O'")
- .replace(/Ğ/g,"G'")
- .replace(/O'/g,"O'")
- .replace(/G'/g,"G'");
+ .replace(/Ğ/g,"G'");
+}
+
+function update(){
+ document.getElementById("score").textContent=score;
+ document.getElementById("withdrawScore").textContent=score;
+ document.getElementById("myrank").textContent="Sizning ballingiz: "+score;
+ document.getElementById("withdrawMessage").textContent=
+ score>=500?"500 ball to‘plandi!":"500 ball yig‘ing!";
 }
 
 function checkWord(){
  const input=document.getElementById("word");
  const word=normalize(input.value);
  const letter=normalize(letters[index]);
- const message=document.getElementById("message");
+ const msg=document.getElementById("message");
 
  if(word.length<3){
-  message.textContent="❌ Xato! To‘liq so‘z yoz!";
+  msg.textContent="❌ Xato! To‘liq so‘z yoz!";
   return;
  }
-
  if(!word.startsWith(letter)){
-  message.textContent="❌ Xato! "+letters[index]+" bilan boshlanadigan so‘z yoz!";
+  msg.textContent="❌ Xato! "+letters[index]+" bilan boshlanadigan so‘z yoz!";
   return;
  }
-
  if(usedWords.includes(word)){
-  message.textContent="❌ Xato! Bu so‘z oldin ishlatilgan!";
+  msg.textContent="❌ Bu so‘z oldin ishlatilgan!";
   return;
  }
 
  usedWords.push(word);
  score+=10;
  index=(index+1)%letters.length;
-
- document.getElementById("score").textContent=score;
+ localStorage.setItem("gameScore",score);
+ localStorage.setItem("usedWords",JSON.stringify(usedWords));
  document.getElementById("letter").textContent=letters[index];
- message.textContent="✅ To‘g‘ri! +10 ball";
-
+ msg.textContent="✅ To‘g‘ri! +10 ball";
  input.value="";
- input.focus();
+ update();
+}
+
+function show(id){
+ document.querySelectorAll("#game,#ranking,#invite,#withdraw")
+ .forEach(el=>el.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ update();
+}
+
+function shareGame(){
+ const url="https://yosininstagram-ship-it.github.io/uo-uyinlar/";
+ if(navigator.share){
+  navigator.share({title:"U Õ UYINLAR",text:"Keling, birga o‘ynaymiz!",url:url});
+ }else{
+  navigator.clipboard.writeText(url);
+  alert("O‘yin havolasi nusxalandi!");
+ }
+}
+
+function withdrawCheck(){
+ const result=document.getElementById("withdrawResult");
+ if(score<500){
+  result.textContent="❌ Pul yechib bo‘lmaydi! Kamida 500 ball kerak.";
+ }else{
+  result.textContent="Demo: obunani va to‘lovni haqiqiy tekshirish server orqali ulanmagan. Pul yechish hozircha mavjud emas.";
+ }
 }
 
 document.getElementById("word").addEventListener("keydown",e=>{
  if(e.key==="Enter")checkWord();
 });
+
+update();
 </script>
 </body>
 </html>
+
 
 
 
