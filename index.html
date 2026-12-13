@@ -6,43 +6,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>U Õ UYINLAR</title>
 <style>
-body{font-family:Arial;background:#101827;color:white;text-align:center;padding:20px}
-.box{background:#1e293b;padding:22px;border-radius:18px;max-width:400px;margin:30px auto}
-h1{color:#38bdf8}
-.letters{font-size:30px;letter-spacing:8px;margin:25px}
-input{padding:13px;border-radius:9px;border:0;width:80%;font-size:18px}
-button{padding:12px 20px;margin:10px;background:#0284c7;color:white;border:0;border-radius:9px;font-size:17px}
-#message{color:#4ade80}
+*{box-sizing:border-box}
+body{
+ margin:0;background:linear-gradient(135deg,#10152f,#252b59);
+ color:white;font-family:Arial;text-align:center;
+ padding:25px 15px;
+}
+.game{
+ max-width:420px;margin:25px auto;background:#20294b;
+ padding:25px;border-radius:25px;
+ box-shadow:0 10px 35px #0008;
+}
+h1{color:#ffd43b}
+.score{font-size:22px;color:#50e3a4}
+.letters{font-size:32px;letter-spacing:8px;
+ margin:25px 0;font-weight:bold}
+input{
+ width:100%;padding:15px;border:0;
+ border-radius:12px;font-size:20px;text-align:center;
+}
+button{
+ border:0;padding:13px 25px;border-radius:12px;
+ background:#ffd43b;font-size:17px;font-weight:bold;
+ margin:10px;cursor:pointer;
+}
+button:hover{background:#ffbd24}
+#message{min-height:30px;font-size:18px}
 </style>
 </head>
 <body>
-<div class="box">
+<div class="game">
 <h1>🎮 U Õ UYINLAR</h1>
-<p>Harflardan so'z tuzing!</p>
+<p>O‘zbekcha so‘z topish o‘yini!</p>
+<div class="score">🏆 Ball: <span id="score">0</span></div>
+<p>⏱️ Vaqt: <span id="time">60</span> soniya</p>
+<h2>Harflardan so‘z tuz!</h2>
 <div class="letters" id="letters">KITOB</div>
-<input id="answer" placeholder="So'zni yozing">
+<input id="answer" placeholder="Javobni yozing">
 <br>
-<button onclick="check()">Tekshirish</button>
-<h2>🏆 Ball: <span id="score">0</span></h2>
-<p id="message">Boshladik!</p>
+<button onclick="check()">TEKSHIRISH</button>
+<button onclick="restart()">QAYTA BOSHLASH</button>
+<p id="message"></p>
+<p>Bosqich: <span id="level">1</span></p>
 </div>
 <script>
-let score=0;
-let words=["KITOB","MAKTAB","OLMA","UZUM","BOLA","QALAM"];
-let current=0;
+const words=[
+["KITOB","KITOB"],["MAKTAB","MAKTAB"],
+["OLMA","OLMA"],["UZUM","UZUM"],
+["OQUVCHI","OQUVCHI"],["DAFTAR","DAFTAR"],
+["QALAM","QALAM"],["DO‘ST","DO‘ST"],
+["BAHOR","BAHOR"],["SPORT","SPORT"],
+["FUTBOL","FUTBOL"],["BILIM","BILIM"],
+["OILA","OILA"],["VATAN","VATAN"],
+["DARAxt","DARAXT"]
+];
+let index=0,score=0,time=60,level=1,active=false,timer;
+function show(){
+ document.getElementById("letters").textContent=words[index][0];
+ document.getElementById("answer").value="";
+}
+function start(){
+ if(active)return;
+ active=true;
+ timer=setInterval(()=>{
+ time--;
+ document.getElementById("time").textContent=time;
+ if(time<=0){
+ clearInterval(timer);active=false;
+ document.getElementById("message").textContent="⏰ Vaqt tugadi!";
+ }
+ },1000);
+}
 function check(){
-let a=document.getElementById("answer").value.trim().toUpperCase();
-if(a===words[current]){
-score+=10;
-document.getElementById("score").textContent=score;
-document.getElementById("message").textContent="Ajoyib! +10 ball 🎉";
-current=(current+1)%words.length;
-document.getElementById("letters").textContent=words[current];
-document.getElementById("answer").value="";
-}else{
-document.getElementById("message").textContent="Yana urinib ko'r!";
+ if(!active && time===60)start();
+ if(time<=0)return;
+ let a=document.getElementById("answer").value.trim().toUpperCase();
+ if(a===words[index][1]){
+ score+=10;level++;
+ document.getElementById("score").textContent=score;
+ document.getElementById("level").textContent=level;
+ document.getElementById("message").textContent="🎉 Barakalla! +10 ball";
+ index=(index+1)%words.length;show();
+ }else{
+ document.getElementById("message").textContent="❌ Yana urinib ko‘ring!";
+ }
 }
+function restart(){
+ clearInterval(timer);score=0;time=60;level=1;index=0;active=false;
+ document.getElementById("score").textContent=0;
+ document.getElementById("time").textContent=60;
+ document.getElementById("level").textContent=1;
+ document.getElementById("message").textContent="";
+ show();
 }
+show();
 </script>
 </body>
 </html>
+
