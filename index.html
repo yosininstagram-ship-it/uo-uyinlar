@@ -14,7 +14,6 @@ button{padding:14px 25px;margin:15px;background:#ffd43b;border:0;border-radius:1
 </style>
 </head>
 <body>
-
 <h1>🎮 U Õ UYINLAR</h1>
 <div class="card">
 <p>Hozirgi harf:</p>
@@ -42,7 +41,7 @@ function checkWord(){
  const letter=letters[index];
  const message=document.getElementById("message");
 
- if(word.length<3){
+ if(word.length<4){
   message.textContent="❌ Xato! To‘liq so‘z yoz!";
   return;
  }
@@ -75,4 +74,5 @@ document.getElementById("word").addEventListener("keydown",e=>{
 </script>
 </body>
 </html>
+
  
