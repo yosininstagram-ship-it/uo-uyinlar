@@ -4,188 +4,157 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>U O‘yinlar</title>
+<title>So‘z o‘yini</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f8fc;font-family:Arial;color:#172337}
-header{padding:16px}
-.home{color:#087cf0;text-decoration:none;font-weight:bold}
-.container{padding:15px;max-width:500px;margin:auto}
-h2{text-align:center;color:#087cf0}
-.letter{font-size:65px;text-align:center;font-weight:bold;color:#087cf0;margin:15px}
-.card{background:white;padding:17px;border-radius:15px;margin:12px 0;box-shadow:0 2px 10px #dce4ee}
-label{display:block;font-weight:bold;margin-bottom:7px}
-input{width:100%;padding:13px;border:1px solid #ccd6e2;border-radius:9px;font-size:17px}
-button{border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:bold;cursor:pointer}
-.check{background:#08a34a;color:white;width:100%;margin-top:15px}
-.bottom{display:flex;gap:10px;margin-top:15px}
-.bottom button{flex:1;background:#e4efff;color:#087cf0}
-.score{text-align:center;font-weight:bold;font-size:21px}
-.message{text-align:center;font-weight:bold;margin-top:12px}
+body {
+  margin: 0;
+  background: #080c35;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #ffd700; }
+.letter {
+  font-size: 85px;
+  color: #fff;
+  background: #5715d9;
+  border: 3px solid #a65cff;
+  border-radius: 22px;
+  padding: 20px;
+  margin: 25px auto;
+  width: 130px;
+}
+input {
+  width: 85%;
+  padding: 16px;
+  font-size: 20px;
+  border-radius: 12px;
+  border: 2px solid #8c4cff;
+  text-align: center;
+}
+button {
+  padding: 15px 25px;
+  margin: 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.check { background: #16d957; color: white; }
+.home { background: #7027e9; color: white; }
+.score {
+  font-size: 23px;
+  margin: 20px;
+}
+#result {
+  font-size: 23px;
+  font-weight: bold;
+  margin: 20px;
+}
 </style>
 </head>
 <body>
 
-<header>
-<a class="home" href="#" onclick="home()">⌂ Bosh sahifa</a>
-</header>
+<h1>👑 SO‘Z O‘YINI</h1>
 
-<div class="container" id="game">
-<h2>U O‘YINLAR</h2>
-
-<div class="card">
-<div class="score">Mening ballarim: <span id="score">0</span> ⭐</div>
-</div>
-
-<div class="card">
 <div class="letter" id="letter">U</div>
-<div style="text-align:center">Berilgan harfga mos so‘z yozing!</div>
+
+<h3>Shu harf bilan so‘z yozing!</h3>
+
+<input id="answer" placeholder="So‘z yozing...">
+
+<br>
+<button class="check" onclick="checkWord()">TEKSHIRISH</button>
+
+<div id="result"></div>
+
+<div class="score">
+  ⭐ Ball: <span id="score">0</span>
 </div>
 
-<div id="fields"></div>
-
-<button class="check" onclick="checkAnswers()">TEKSHIRISH</button>
-<div class="message" id="message"></div>
-
-<div class="bottom">
-<button onclick="showRanking()">🏆 Reyting</button>
-<button onclick="invite()">👥 Odam taklif qilish</button>
+<div class="score">
+  🏆 Reyting: <span id="rating">0</span>
 </div>
-</div>
+
+<button class="home" onclick="goHome()">Bosh sahifa</button>
 
 <script>
-const letters = ["U","O'","H","X","I","E","G","G'"];
+const letters = ["U", "O‘", "H", "X", "I", "E", "G", "G‘"];
 
 const words = {
-"U":{
-"Uy":["uy","ustaxona"],
-"Ism":["umida","ulugbek","umid"],
-"Buyum":["uzuk","ustara"],
-"Narsa":["uzum","un","urug"]
-},
-"O'":{
-"Uy":["oshxona","ombor"],
-"Ism":["odil","oybek","ozoda"],
-"Buyum":["oyna","o'roq"],
-"Narsa":["olma","o'rik","ot"]
-},
-"H":{
-"Uy":["hovli","hammom"],
-"Ism":["hasan","husan","hamza"],
-"Buyum":["halta","hassa"],
-"Narsa":["havo","hayot","hovuz"]
-},
-"X":{
-"Uy":["xona","xovli"],
-"Ism":["xurshid","xolida"],
-"Buyum":["xalta","xontaxta"],
-"Narsa":["xamir","xurmo","xat"]
-},
-"I":{
-"Uy":["ijara uy"],
-"Ism":["islom","ibrohim","iroda"],
-"Buyum":["igna","ip"],
-"Narsa":["ilon","it","ism"]
-},
-"E":{
-"Uy":["eshik"],
-"Ism":["eldor","elbek","erkin"],
-"Buyum":["elak","etik"],
-"Narsa":["echki","ekin"]
-},
-"G":{
-"Uy":["garaj"],
-"Ism":["gulnoza","gulbahor","g'ayrat"],
-"Buyum":["gilam","guldon"],
-"Narsa":["gul","gilos","guruch"]
-},
-"G'":{
-"Uy":["g'ishtin uy"],
-"Ism":["g'ayrat","g'ulom"],
-"Buyum":["g'ildirak"],
-"Narsa":["g'oz","g'o'za","g'alla"]
-}
+  "U": ["uy", "uzum", "ukki", "uka", "ustoz", "urug‘"],
+  "O‘": ["o‘rdak", "o‘rik", "o‘roq", "o‘quvchi", "o‘simlik"],
+  "H": ["hokim", "havo", "halqa", "hayot", "hovli"],
+  "X": ["xat", "xona", "xurmo", "xontaxta"],
+  "I": ["it", "ipak", "ilon", "idish", "igna"],
+  "E": ["echki", "eshik", "elak", "egizak"],
+  "G": ["gul", "gilam", "gilos", "guvoh"],
+  "G‘": ["g‘oz", "g‘isht", "g‘alla", "g‘ildirak"]
 };
 
-let current = 0;
-let points = 0;
+let index = 0;
+let score = 0;
 
-function normalize(s){
- return s.toLowerCase().trim()
- .replaceAll("ʻ","'")
- .replaceAll("’","'")
- .replaceAll("‘","'");
+function normalize(word) {
+  return word.toLowerCase()
+    .trim()
+    .replace(/[ʻʼ`']/g, "‘")
+    .replace(/\s+/g, "");
 }
 
-function render(){
- document.getElementById("letter").textContent=letters[current];
- const categories=["Uy","Ism","Buyum","Narsa"];
- document.getElementById("fields").innerHTML=categories.map(c=>`
- <div class="card">
- <label>${c}</label>
- <input id="${c}" placeholder="${letters[current]} harfi bilan boshlanadigan so‘z">
- </div>
- `).join("");
- document.getElementById("score").textContent=points;
- document.getElementById("message").textContent="";
-}
+function checkWord() {
+  const input = document.getElementById("answer");
+  const result = document.getElementById("result");
 
-function checkAnswers(){
- const categories=["Uy","Ism","Buyum","Narsa"];
- let earned=0;
- let messages=[];
+  let value = normalize(input.value);
+  let letter = letters[index];
 
- categories.forEach(c=>{
-  const input=document.getElementById(c);
-  const value=normalize(input.value);
-  const list=words[letters[current]][c].map(normalize);
-
-  if(!value){
-   messages.push(c+": So‘zni to‘liq yozing!");
-   return;
+  if (!value) {
+    result.innerText = "To‘liq yozing!";
+    result.style.color = "yellow";
+    return;
   }
 
-  if(list.includes(value)){
-   earned+=5;
-   messages.push(c+": To‘g‘ri! +5 ball");
-  }else if(list.some(w=>w.startsWith(value))){
-   messages.push(c+": So‘zni to‘liq yozing!");
-  }else{
-   messages.push(c+": Xato!");
+  let list = words[letter].map(normalize);
+
+  if (list.includes(value)) {
+    score += 5;
+    document.getElementById("score").innerText = score;
+    document.getElementById("rating").innerText = score;
+
+    result.innerText = "✅ To‘g‘ri! +5 ball";
+    result.style.color = "#16ff72";
+
+    index = (index + 1) % letters.length;
+
+    document.getElementById("letter").innerText =
+      letters[index];
+
+    input.value = "";
   }
- });
-
- points+=earned;
- document.getElementById("score").textContent=points;
- document.getElementById("message").innerHTML=messages.join("<br>");
-
- if(current<letters.length-1){
-  setTimeout(()=>{
-   current++;
-   render();
-  },2500);
- }else{
-  document.getElementById("message").innerHTML+="<br> Barcha harflar tugadi!";
- }
+  else if (list.some(word => word.startsWith(value))) {
+    result.innerText = "To‘liq yozing!";
+    result.style.color = "yellow";
+  }
+  else {
+    result.innerText = "❌ Xato!";
+    result.style.color = "red";
+  }
 }
 
-function home(){
- current=0;
- render();
+function goHome() {
+  index = 0;
+  document.getElementById("letter").innerText = "U";
+  document.getElementById("answer").value = "";
+  document.getElementById("result").innerText = "";
 }
-
-function showRanking(){
- alert("🏆 Reyting bo‘limi");
-}
-
-function invite(){
- alert("👥 Do‘stlaringizni o‘yinga taklif qiling!");
-}
-
-render();
 </script>
+
 </body>
 </html>
+
 
 
 
