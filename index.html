@@ -7,165 +7,122 @@
 <title>U Õ UYINLAR</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:15px;
- background:#fff;color:#123b83;
- font-family:Arial,sans-serif;text-align:center;
-}
-h1{font-size:36px;color:#0755d9;text-shadow:1px 3px 4px #b8dcff}
-.card{
- background:#fff;border:2px solid #a8d8ff;
- border-radius:28px;padding:18px;
- margin:15px auto;max-width:500px;
- box-shadow:0 4px 14px #cce8ff;
-}
-.score{
- background:linear-gradient(#16baff,#0645df);
- color:white;border-radius:35px;
- padding:12px;font-size:36px;font-weight:bold;
- margin:10px 0;
-}
-.heading{
- background:linear-gradient(#10baff,#0645df);
- color:white;border-radius:35px;
- padding:12px;font-size:28px;font-weight:bold;
-}
-.letter{
- font-size:150px;font-weight:bold;
- color:#0875ff;
- text-shadow:3px 5px 3px #8bcaff;
- margin:10px;
-}
-input{
- width:100%;padding:20px;
- border:3px solid #399cff;
- border-radius:35px;font-size:22px;
- text-align:center;outline:none;
-}
-button{
- border:0;border-radius:35px;
- padding:17px;font-size:22px;
- font-weight:bold;cursor:pointer;
-}
-.check{
- width:100%;margin-top:18px;
- background:linear-gradient(#fff45b,#ffb900);
- color:#513000;border:2px solid #ff9d00;
-}
-.menu{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:10px;margin-top:15px;
-}
-.menu button{
- background:#dff2ff;color:#0645a0;
- border:2px solid #a8d8ff;
- min-height:125px;font-size:18px;
-}
-.withdraw{
- width:100%;margin-top:15px;
- background:#bdeaff;color:#0645a0;
- border:2px solid #399cff;
-}
-#message{font-size:19px;font-weight:bold;margin:12px}
+body{margin:0;background:#eef8ff;color:#092b70;font-family:Arial;text-align:center;padding:15px}
+.box{max-width:430px;margin:15px auto;background:white;border:3px solid #159bff;border-radius:25px;padding:20px;box-shadow:0 5px 18px #9bcfff}
+h1{color:#075bd5}
+.letter{font-size:100px;font-weight:bold;color:#0864ed;text-shadow:2px 4px #9bdcff}
+input{width:100%;padding:16px;border:2px solid #168cff;border-radius:18px;font-size:18px;margin:12px 0}
+button{border:0;border-radius:18px;padding:15px;margin:7px;background:#0874ed;color:white;font-size:18px;font-weight:bold;width:100%;cursor:pointer}
+.check{background:#16b844}
+.menu{background:#32c9ed;color:#073879}
+.score{background:#073cba;color:white;padding:18px;border-radius:20px;font-size:24px;margin-top:15px}
+.modal{display:none;position:fixed;inset:0;background:#001b55bb;align-items:center;justify-content:center;padding:15px}
+.modalbox{background:white;border-radius:24px;padding:25px;width:100%;max-width:390px;border:4px solid #168cff}
+.modalbox h2{color:#075bd5}
+.green{background:#16b844}
+.close{background:#64748b}
 </style>
 </head>
 <body>
 
-<h1>👑 U Õ UYINLAR ⚙️</h1>
+<div class="box">
+<h1>👑 U Õ UYINLAR</h1>
+<button onclick="location.reload()">🏠 Bosh menyu</button>
 
-<div class="card">
- <h2>🏆 Ballaringiz</h2>
- <div class="score" id="score">0 ball</div>
+<h2>Hozirgi so‘z</h2>
+<div class="letter" id="letters">KITOB</div>
+
+<input id="answer" placeholder="To‘liq so‘zni yozing...">
+<button class="check" onclick="check()">✓ Tekshirish</button>
+<p id="message">So‘zni to‘liq yozing!</p>
+
+<button class="menu" onclick="alert('Reyting: '+score+' ball')">🏆 Reyting</button>
+<button class="menu" onclick="invite()">👥 Odam taklif qilish</button>
+<button onclick="withdraw()">💰 Pul yechish</button>
+
+<div class="score">
+🏆 Ballaringiz: <span id="score">0</span> ball
+</div>
 </div>
 
-<div class="card">
- <div class="heading">Hozirgi harf</div>
- <div class="letter" id="letter">U</div>
- <input id="word" placeholder="To‘liq so‘zni yozing...">
- <button class="check" onclick="checkWord()">✔️ Tekshirish</button>
- <div id="message"></div>
+<div class="modal" id="modal">
+<div class="modalbox">
+<h2 id="modalTitle">Diqqat!</h2>
+<p id="modalText"></p>
+<button id="channelBtn" style="display:none" onclick="channel()">📢 Kanalga o‘tish</button>
+<button class="green" onclick="closeModal()">Tushunarli</button>
 </div>
-
-<div class="card">
- <div class="heading">🏠 Bosh menyu</div>
- <div class="menu">
-  <button onclick="showGame()">🎮<br>O‘yin</button>
-  <button onclick="showRanking()">🏆<br>Reyting</button>
-  <button onclick="invite()">👥<br>Odam taklif qilish</button>
- </div>
 </div>
-
-<button class="withdraw" onclick="withdraw()">💰 Pul yechish　❯</button>
 
 <script>
-const letters=["U","O‘","H","X","I","E","G","G‘"];
-let index=0;
-let score=Number(localStorage.getItem("score")||0);
-let used=JSON.parse(localStorage.getItem("usedWords")||"[]");
+let score=Number(localStorage.getItem("gameScore")||0);
+let words=["KITOB","MAKTAB","OLMA","UZUM","BOLA","QALAM"];
+let current=0;
 
-function update(){
- document.getElementById("score").textContent=score+" ball";
- document.getElementById("letter").textContent=letters[index];
+function updateScore(){
+ document.getElementById("score").textContent=score;
+ localStorage.setItem("gameScore",score);
 }
-function normalize(s){
- return s.trim().toUpperCase()
- .replace(/[ʻʼ‘’`]/g,"'")
- .replace(/Õ/g,"O'")
- .replace(/Ğ/g,"G'");
-}
-function checkWord(){
- let input=document.getElementById("word");
- let word=normalize(input.value);
- let letter=normalize(letters[index]);
- let msg=document.getElementById("message");
 
- if(word.length<3){
-  msg.textContent="❌ So‘zni to‘liq yozing!";
-  msg.style.color="red";return;
- }
- if(!word.startsWith(letter)){
-  msg.textContent="❌ Xato! Hozirgi harf: "+letters[index];
-  msg.style.color="red";return;
- }
- if(used.includes(word)){
-  msg.textContent="❌ Bu so‘z oldin yozilgan!";
-  msg.style.color="red";return;
- }
- used.push(word);
- score+=10;
- localStorage.setItem("score",score);
- localStorage.setItem("usedWords",JSON.stringify(used));
- index=(index+1)%letters.length;
- msg.textContent="✅ To‘g‘ri! +10 ball";
- msg.style.color="green";
- input.value="";
- update();
-}
-function showGame(){
- document.getElementById("word").focus();
-}
-function showRanking(){
- alert("🏆 Reyting\nSizning ballingiz: "+score);
-}
-function invite(){
- let url="https://yosininstagram-ship-it.github.io/uo-uyinlar/";
- if(navigator.share){
-  navigator.share({title:"U Õ UYINLAR",url:url});
+function check(){
+ let a=document.getElementById("answer").value.trim().toUpperCase();
+
+ if(a===words[current]){
+  score+=5;
+  updateScore();
+  document.getElementById("message").textContent="To‘g‘ri! +5 ball 🎉";
+  current=(current+1)%words.length;
+  document.getElementById("letters").textContent=words[current];
+  document.getElementById("answer").value="";
  }else{
-  alert("O‘yinga taklif havolasi:\n"+url);
+  document.getElementById("message").textContent="Xato! Qayta urinib ko‘ring.";
  }
 }
+
+function showModal(title,message,showChannel){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalText").textContent=message;
+ document.getElementById("channelBtn").style.display=showChannel?"block":"none";
+ document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+
 function withdraw(){
- if(score<100){
-  alert("Pul yechish uchun kamida 100 ball kerak. Sizda "+score+" ball bor.");
+ if(score<120){
+  showModal(
+   "Diqqat!",
+   "Sizda hali yetarli ball yo‘q! Minimal ball: 120 ball. Sizda: "+score+" ball. Yana "+(120-score)+" ball to‘plang!",
+   false
+  );
  }else{
-  alert("Sizda 100 yoki undan ko‘p ball bor. Haqiqiy pul to‘lovi hali ulanmagan.");
+  showModal(
+   "Pul yechish",
+   "Sizda "+score+" ball bor. So‘rov haqida ma’lumot olish uchun @yosinbek_abdullayev kanaliga o‘ting.",
+   true
+  );
  }
 }
-update();
+
+function channel(){
+ window.open("https://t.me/yosinbek_abdullayev","_blank");
+}
+
+function invite(){
+ if(navigator.share){
+  navigator.share({title:"U Õ UYINLAR",url:location.href});
+ }else{
+  alert(location.href);
+ }
+}
+
+updateScore();
 </script>
 </body>
 </html>
+
 
 
 
