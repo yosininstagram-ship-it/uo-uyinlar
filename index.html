@@ -4,17 +4,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>U Õ UYINLAR</title>
+<title>U O‘ UYINLAR</title>
 <style>
 body{background:#151b3b;color:white;text-align:center;font-family:Arial;padding:20px}
 .card{background:#303968;padding:25px 15px;border-radius:20px;max-width:400px;margin:25px auto}
-#letter{font-size:85px;color:#ffd43b;font-weight:bold;margin:25px}
+#letter{font-size:75px;color:#ffd43b;font-weight:bold;margin:25px}
 input{padding:15px;width:85%;font-size:18px;border:0;border-radius:10px;text-align:center}
 button{padding:14px 25px;margin:15px;background:#ffd43b;border:0;border-radius:10px;font-size:17px;font-weight:bold}
 </style>
 </head>
 <body>
-<h1>🎮 U Õ UYINLAR</h1>
+<h1>🎮 U O‘ UYINLAR</h1>
 <div class="card">
 <p>Hozirgi harf:</p>
 <div id="letter">U</div>
@@ -26,28 +26,31 @@ button{padding:14px 25px;margin:15px;background:#ffd43b;border:0;border-radius:1
 </div>
 
 <script>
-const letters=["U","Õ","H","X","I","E","G","Ğ"];
+const letters=["U","O‘","H","X","I","E","G","G‘"];
 let index=0;
 let score=0;
 let usedWords=[];
 
 function normalize(s){
- return s.trim().toLocaleUpperCase("uz");
+ return s.trim().toUpperCase()
+ .replace(/[ʻʼ‘’`]/g,"'")
+ .replace(/Õ/g,"O'")
+ .replace(/Ğ/g,"G'");
 }
 
 function checkWord(){
  const input=document.getElementById("word");
  const word=normalize(input.value);
- const letter=letters[index];
+ const letter=normalize(letters[index]);
  const message=document.getElementById("message");
 
- if(word.length<4){
+ if(word.length<3){
   message.textContent="❌ Xato! To‘liq so‘z yoz!";
   return;
  }
 
  if(!word.startsWith(letter)){
-  message.textContent="❌ Xato! "+letter+" bilan boshlanadigan so‘z yoz!";
+  message.textContent="❌ Xato! "+letters[index]+" bilan boshlanadigan so‘z yoz!";
   return;
  }
 
@@ -74,5 +77,6 @@ document.getElementById("word").addEventListener("keydown",e=>{
 </script>
 </body>
 </html>
+
 
  
