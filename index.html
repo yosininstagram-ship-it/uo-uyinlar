@@ -3,186 +3,241 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>So‘z o‘yini</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#eef6ff;
- font-family:Arial;color:#17324d;
- padding-bottom:85px;
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  padding:20px;
+  background:#101010;
+  color:white;
+  font-family:Arial,sans-serif;
 }
-header{
- background:#1685e8;color:white;
- padding:17px;font-size:20px;font-weight:bold;
+h2 {text-align:center;}
+.info {
+  display:flex;
+  justify-content:space-between;
+  margin:25px 0;
+  font-size:18px;
 }
-.coins{
- position:absolute;right:15px;top:12px;
- color:#f2ad00;font-size:22px;font-weight:bold;
+#letter {
+  text-align:center;
+  font-size:48px;
+  font-weight:bold;
+  margin:30px;
 }
-main{max-width:430px;margin:25px auto;padding:15px}
-.game{
- background:white;border-radius:18px;
- padding:22px;box-shadow:0 3px 12px #0001;
+.question {
+  text-align:center;
+  font-size:20px;
+  margin-bottom:25px;
 }
-.letter{
- text-align:center;font-size:65px;
- color:#1685e8;font-weight:bold;
- padding:15px;
+.options {
+  display:flex;
+  flex-direction:column;
+  gap:14px;
 }
-input{
- width:100%;padding:15px;
- border:2px solid #c5ddf7;border-radius:10px;
- font-size:18px;
+.option {
+  width:100%;
+  background:#292929;
+  color:white;
+  border:1px solid #555;
+  border-radius:12px;
+  padding:18px;
+  font-size:20px;
+  cursor:pointer;
 }
-button{cursor:pointer}
-.check{
- width:100%;padding:15px;margin-top:12px;
- background:#13b96c;color:white;border:0;
- border-radius:10px;font-size:17px;font-weight:bold;
+.option:disabled {opacity:1;}
+.correct {background:#16843a!important;}
+.wrong {background:#d62828!important;}
+#result {
+  text-align:center;
+  font-size:24px;
+  font-weight:bold;
+  margin:25px 0;
 }
-.msg{text-align:center;min-height:25px;margin:15px;font-weight:bold}
-.score{text-align:center;padding:12px;background:#f2f7ff;border-radius:10px}
-.bottom{
- position:fixed;bottom:0;left:0;width:100%;
- background:white;display:grid;grid-template-columns:repeat(4,1fr);
- gap:5px;padding:8px 5px;
- box-shadow:0 -3px 12px #0001;
-}
-.bottom button{
- background:#1685e8;color:white;border:0;
- border-radius:9px;padding:10px 2px;
- font-size:12px;
-}
-.bottom span{display:block;font-size:20px;margin-bottom:4px}
-.panel{
- display:none;background:white;border-radius:15px;
- padding:20px;margin-top:15px;
-}
-.panel input{margin:8px 0}
 </style>
 </head>
 <body>
 
-<header>SO‘Z O‘YINI</header>
+<h2>SO‘Z O‘YINI</h2>
 
-<div class="coins">🪙 <span id="coins">0</span></div>
-
-<main>
-<div id="game" class="game">
- <div class="letter" id="letter">U</div>
- <input id="word" placeholder="So‘z yozing..." autocomplete="off">
- <button class="check" onclick="checkWord()">TEKSHIRISH</button>
- <div class="msg" id="message"></div>
- <div class="score">🪙 Jami tanga: <b id="score">0</b></div>
- <button class="check" style="background:#1685e8" onclick="nextLetter()">Keyingi harf</button>
+<div class="info">
+  <span id="round">1-aylanish</span>
+  <span id="score">Ball: 0</span>
 </div>
 
-<div class="panel" id="channel">
- <h3>📢 Kanalga obuna bo‘lish</h3>
- <p>Obuna bo‘ling va 10 tanga oling.</p>
- <button class="check" onclick="window.open('https://t.me/yosinbek_abdullayev','_blank')">Kanalga kirish</button>
- <button class="check" onclick="channelCheck()">Obunani tekshirish</button>
- <p id="channelMsg"></p>
+<div id="letter">M</div>
+
+<div class="question">
+  To‘g‘ri yozilgan so‘zni tanlang
 </div>
 
-<div class="panel" id="invite">
- <h3>👥 Odam taklif qilish</h3>
- <p>Har bir yangi foydalanuvchi uchun 20 tanga.</p>
- <button class="check" onclick="shareLink()">Taklif havolasini ulashish</button>
-</div>
-
-<div class="panel" id="withdraw">
- <h3>💰 Pul yechish</h3>
- <p>Minimal talab: 350 tanga</p>
- <p>Hozirgi tanga: <b id="withdrawCoins">0</b></p>
- <input id="amount" type="number" placeholder="Tanga miqdori">
- <button class="check" onclick="withdraw()">So‘rov yuborish</button>
- <p id="withdrawMsg"></p>
-</div>
-</main>
-
-<div class="bottom">
- <button onclick="show('game')"><span>🏠</span>Bosh sahifa</button>
- <button onclick="show('channel')"><span>📢</span>Obuna</button>
- <button onclick="show('invite')"><span>👥</span>Taklif</button>
- <button onclick="show('withdraw')"><span>💰</span>Pul yechish</button>
-</div>
+<div class="options" id="options"></div>
+<div id="result"></div>
 
 <script>
-const letters=["U","O‘","H","X","I","E","G","G‘"];
-const words={
-"U":["uzum","umra","urmoq","urgan","uch","ukki","uka","ustoz","uzuk","un","uy","uyqu","ulkan","urug‘","ustara"],
-"O‘":["o‘rmon","o‘rdak","o‘rik","o‘yin","o‘qituvchi","o‘choq","o‘quvchi","o‘simlik","o‘tin","o‘roq","o‘n"],
-"H":["hokim","havo","hayot","hunar","hisob","halol","hasan","hamma","halqa","hayvon","hovli","hikoya"],
-"X":["xona","xat","xalq","xola","xoji","xurmo","xamir","xarita","xazina","xayol","xizmat"],
-"I":["it","ism","ipak","ilm","ish","ilon","inson","idish","igna","ikki","iz"],
-"E":["ertak","eshik","el","echki","ekin","egizak","etik","erkin","ehtiyot"],
-"G":["gul","gap","gaz","gilam","gavda","gilos","guruh","gugurt","gumbaz","go‘zal"],
-"G‘":["g‘oz","g‘alla","g‘isht","g‘uncha","g‘ildirak","g‘alaba","g‘arb","g‘oya","g‘or"]
-};
-let index=0;
-let coins=Number(localStorage.getItem("coins")||0);
-let used=JSON.parse(localStorage.getItem("used")||"[]");
 
-function norm(s){
- return s.toLowerCase().trim()
- .replace(/[ʻʼ`’‘]/g,"'")
- .replace(/\s+/g,"");
+const rounds = [
+
+[
+["Ma'rifat","Marifat"],
+["Ehtimol","Extimol"],
+["Muassasa","Muasa"],
+["Murojaat","Murojat"],
+["Xalqaro","Halqaro"],
+["Qimmatbaho","Qimatbaho"],
+["Ma'lumot","Malumot"],
+["Ta'lim","Talim"],
+["Shaxsiyat","Shahsiyat"],
+["Ixtiyor","Extiyor"],
+["Muhokama","Muxokama"],
+["Maslahat","Maslaxat"],
+["Ehtiyotkor","Extiyotkor"],
+["Qobiliyat","Qobilyat"],
+["Tabiat","Tabiyat"]
+],
+
+[
+["Mas'ul","Ma'sul"],
+["Tafakkur","Tafakur"],
+["Taassurot","Tasurot"],
+["Muammo","Mummo"],
+["Iste'dod","Istedod"],
+["Mas'uliyat","Masuliyat"],
+["Tashabbus","Tashabus"],
+["Mutaxassis","Mutaxasis"],
+["Muvaffaqiyat","Muvafaqiyat"],
+["Taqriz","Taqris"],
+["E'tirof","Etirof"],
+["Xushmuomala","Hushmuomala"],
+["Tafsilot","Tafsilat"],
+["Qanoat","Qanot"],
+["Murojaat","Murojat"]
+]
+
+];
+
+let roundIndex = 0;
+let questionIndex = 0;
+let score = 0;
+let locked = false;
+
+function showQuestion() {
+
+  locked = false;
+
+  const data = rounds[roundIndex][questionIndex];
+
+  document.getElementById("round").textContent =
+    (roundIndex + 1) + "-aylanish";
+
+  document.getElementById("score").textContent =
+    "Ball: " + score;
+
+  // Tepada to‘g‘ri so‘zning bosh harfi
+  document.getElementById("letter").textContent =
+    data[0].charAt(0).toUpperCase();
+
+  document.getElementById("result").textContent = "";
+
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+
+  const answers = [data[0], data[1]];
+
+  if (Math.random() < 0.5) {
+    answers.reverse();
+  }
+
+  answers.forEach(word => {
+
+    const btn = document.createElement("button");
+
+    btn.className = "option";
+    btn.textContent = word;
+
+    btn.onclick = () => checkAnswer(btn, word, data[0]);
+
+    box.appendChild(btn);
+
+  });
 }
-function update(){
- document.getElementById("coins").textContent=coins;
- document.getElementById("score").textContent=coins;
- document.getElementById("withdrawCoins").textContent=coins;
- localStorage.setItem("coins",coins);
- localStorage.setItem("used",JSON.stringify(used));
+
+function checkAnswer(btn, answer, correct) {
+
+  if (locked) return;
+
+  locked = true;
+
+  document.querySelectorAll(".option").forEach(b => {
+    b.disabled = true;
+  });
+
+  const result = document.getElementById("result");
+
+  if (answer === correct) {
+
+    btn.classList.add("correct");
+
+    result.textContent = "TO‘G‘RI! +2 BALL";
+    result.style.color = "#20d45b";
+
+    score += 2;
+
+  } else {
+
+    btn.classList.add("wrong");
+
+    result.textContent = "XATO! -1 BALL";
+    result.style.color = "#ff3030";
+
+    score -= 1;
+
+    document.querySelectorAll(".option").forEach(b => {
+      if (b.textContent === correct) {
+        b.classList.add("correct");
+      }
+    });
+
+  }
+
+  document.getElementById("score").textContent =
+    "Ball: " + score;
+
+  setTimeout(() => {
+
+    questionIndex++;
+
+    if (questionIndex >= 15) {
+
+      questionIndex = 0;
+      roundIndex++;
+
+    }
+
+    if (roundIndex >= 2) {
+
+      document.getElementById("letter").textContent = "TUGADI!";
+      document.getElementById("options").innerHTML = "";
+
+      result.textContent = "O‘yin tugadi! Jami ball: " + score;
+
+      return;
+    }
+
+    showQuestion();
+
+  }, 1200);
+
 }
-function checkWord(){
- let w=norm(document.getElementById("word").value);
- let l=norm(letters[index]);
- let msg=document.getElementById("message");
- if(!w){msg.textContent="So‘z yozing!";msg.style.color="red";return}
- if(!w.startsWith(l)){msg.textContent="Xato! To‘liq so‘z yozing.";msg.style.color="red";return}
- if(!words[letters[index]].some(x=>norm(x)===w)){
- msg.textContent="Xato! Bunday to‘liq so‘z topilmadi.";msg.style.color="red";return;
- }
- if(used.includes(l+":"+w)){
- msg.textContent="Bu so‘z uchun tanga olingan!";msg.style.color="red";return;
- }
- used.push(l+":"+w);
- coins+=5;update();
- msg.textContent="To‘g‘ri! +5 🪙";msg.style.color="green";
- document.getElementById("word").value="";
-}
-function nextLetter(){
- index=(index+1)%letters.length;
- document.getElementById("letter").textContent=letters[index];
- document.getElementById("word").value="";
- document.getElementById("message").textContent="";
-}
-function show(id){
- document.querySelectorAll(".game,.panel").forEach(x=>x.style.display="none");
- document.getElementById(id).style.display="block";
-}
-function channelCheck(){
- document.getElementById("channelMsg").textContent="Obuna haqiqiyligini tasdiqlash uchun Telegram bot va server ulanishi kerak. Hozircha tanga berilmadi.";
-}
-function shareLink(){
- let link=location.href;
- if(navigator.share)navigator.share({title:"So‘z o‘yini",url:link}).catch(()=>{});
- else alert(link);
-}
-function withdraw(){
- let n=Number(document.getElementById("amount").value);
- let m=document.getElementById("withdrawMsg");
- if(coins<350){m.textContent="Kamida 350 tanga yig‘ing.";return}
- if(!Number.isInteger(n)||n<350||n>coins){m.textContent="Miqdorni to‘g‘ri kiriting.";return}
- m.textContent="Demo: haqiqiy to‘lov tizimi hali ulanmagan.";
-}
-update();
+
+showQuestion();
+
 </script>
 </body>
 </html>
+
 
 
 
