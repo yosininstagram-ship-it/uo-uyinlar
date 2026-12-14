@@ -6,10 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>So‘z o‘yini</title>
 <style>
-* { box-sizing:border-box; }
+* {box-sizing:border-box;}
+
 body {
   margin:0;
-  padding:20px;
+  padding:20px 20px 190px;
   background:#101010;
   color:white;
   font-family:Arial,sans-serif;
@@ -56,6 +57,29 @@ h2 {text-align:center;}
   font-weight:bold;
   margin:25px 0;
 }
+
+/* PASTKI 4 TA KATAK */
+.bottom-menu {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  padding:10px;
+  background:#101010;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  z-index:1000;
+}
+.menu-btn {
+  background:#292929;
+  color:white;
+  border:1px solid #555;
+  border-radius:12px;
+  height:75px;
+  font-size:16px;
+  cursor:pointer;
+}
 </style>
 </head>
 <body>
@@ -76,10 +100,29 @@ h2 {text-align:center;}
 <div class="options" id="options"></div>
 <div id="result"></div>
 
+<!-- O‘YINNING PASTIDAGI 4 TA KATAK -->
+<div class="bottom-menu">
+
+  <button class="menu-btn" onclick="goHome()">
+    🏠<br>Bosh sahifa
+  </button>
+
+  <button class="menu-btn" onclick="openChannel()">
+    📢<br>Kanalga obuna bo‘lish
+  </button>
+
+  <button class="menu-btn" onclick="openInvite()">
+    👥<br>Odam taklif qilish
+  </button>
+
+  <button class="menu-btn" onclick="openMoney()">
+    💰<br>Pul yechish
+  </button>
+
+</div>
+
 <script>
-
 const rounds = [
-
 [
 ["Ma'rifat","Marifat"],
 ["Ehtimol","Extimol"],
@@ -97,7 +140,6 @@ const rounds = [
 ["Qobiliyat","Qobilyat"],
 ["Tabiat","Tabiyat"]
 ],
-
 [
 ["Mas'ul","Ma'sul"],
 ["Tafakkur","Tafakur"],
@@ -115,128 +157,118 @@ const rounds = [
 ["Qanoat","Qanot"],
 ["Murojaat","Murojat"]
 ]
-
 ];
 
-let roundIndex = 0;
-let questionIndex = 0;
-let score = 0;
-let locked = false;
+let roundIndex=0;
+let questionIndex=0;
+let score=0;
+let locked=false;
 
 function showQuestion() {
+  locked=false;
+  const data=rounds[roundIndex][questionIndex];
 
-  locked = false;
+  document.getElementById("round").textContent=
+    (roundIndex+1)+"-aylanish";
 
-  const data = rounds[roundIndex][questionIndex];
+  document.getElementById("score").textContent=
+    "Ball: "+score;
 
-  document.getElementById("round").textContent =
-    (roundIndex + 1) + "-aylanish";
-
-  document.getElementById("score").textContent =
-    "Ball: " + score;
-
-  // Tepada to‘g‘ri so‘zning bosh harfi
-  document.getElementById("letter").textContent =
+  document.getElementById("letter").textContent=
     data[0].charAt(0).toUpperCase();
 
-  document.getElementById("result").textContent = "";
+  document.getElementById("result").textContent="";
 
-  const box = document.getElementById("options");
-  box.innerHTML = "";
+  const box=document.getElementById("options");
+  box.innerHTML="";
 
-  const answers = [data[0], data[1]];
+  const answers=[data[0],data[1]];
 
-  if (Math.random() < 0.5) {
-    answers.reverse();
-  }
+  if(Math.random()<0.5) answers.reverse();
 
-  answers.forEach(word => {
-
-    const btn = document.createElement("button");
-
-    btn.className = "option";
-    btn.textContent = word;
-
-    btn.onclick = () => checkAnswer(btn, word, data[0]);
-
+  answers.forEach(word=>{
+    const btn=document.createElement("button");
+    btn.className="option";
+    btn.textContent=word;
+    btn.onclick=()=>checkAnswer(btn,word,data[0]);
     box.appendChild(btn);
-
   });
 }
 
-function checkAnswer(btn, answer, correct) {
+function checkAnswer(btn,answer,correct) {
+  if(locked) return;
+  locked=true;
 
-  if (locked) return;
-
-  locked = true;
-
-  document.querySelectorAll(".option").forEach(b => {
-    b.disabled = true;
+  document.querySelectorAll(".option").forEach(b=>{
+    b.disabled=true;
   });
 
-  const result = document.getElementById("result");
+  const result=document.getElementById("result");
 
-  if (answer === correct) {
-
+  if(answer===correct) {
     btn.classList.add("correct");
-
-    result.textContent = "TO‘G‘RI! +2 BALL";
-    result.style.color = "#20d45b";
-
-    score += 2;
-
+    result.textContent="TO‘G‘RI! +2 BALL";
+    result.style.color="#20d45b";
+    score+=2;
   } else {
-
     btn.classList.add("wrong");
+    result.textContent="XATO! -1 BALL";
+    result.style.color="#ff3030";
+    score-=1;
 
-    result.textContent = "XATO! -1 BALL";
-    result.style.color = "#ff3030";
-
-    score -= 1;
-
-    document.querySelectorAll(".option").forEach(b => {
-      if (b.textContent === correct) {
-        b.classList.add("correct");
-      }
+    document.querySelectorAll(".option").forEach(b=>{
+      if(b.textContent===correct) b.classList.add("correct");
     });
-
   }
 
-  document.getElementById("score").textContent =
-    "Ball: " + score;
+  document.getElementById("score").textContent="Ball: "+score;
 
-  setTimeout(() => {
-
+  setTimeout(()=>{
     questionIndex++;
 
-    if (questionIndex >= 15) {
-
-      questionIndex = 0;
+    if(questionIndex>=15) {
+      questionIndex=0;
       roundIndex++;
-
     }
 
-    if (roundIndex >= 2) {
-
-      document.getElementById("letter").textContent = "TUGADI!";
-      document.getElementById("options").innerHTML = "";
-
-      result.textContent = "O‘yin tugadi! Jami ball: " + score;
-
+    if(roundIndex>=2) {
+      document.getElementById("letter").textContent="TUGADI!";
+      document.getElementById("options").innerHTML="";
+      result.textContent="O‘yin tugadi! Jami ball: "+score;
       return;
     }
 
     showQuestion();
+  },1200);
+}
 
-  }, 1200);
+/* 4 TA KATAK FUNKSIYALARI */
 
+function goHome() {
+  alert("Bosh sahifa");
+}
+
+function openChannel() {
+  window.open("https://t.me/yosinbek_abdullayev","_blank");
+}
+
+function openInvite() {
+  window.open("https://t.me/UO_UYINLAR_BOT","_blank");
+}
+
+function openMoney() {
+  if(score<350) {
+    alert("Pul yechish uchun minimal 350 ball kerak! Sizda "+score+" ball bor.");
+  } else {
+    alert("Pul yechish uchun administratorga murojaat qiling.");
+  }
 }
 
 showQuestion();
-
 </script>
 </body>
 </html>
+
 
 
 
