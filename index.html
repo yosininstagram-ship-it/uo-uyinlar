@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -9,33 +10,34 @@
 *{box-sizing:border-box}
 body{
  margin:0;background:#101010;color:white;
- font-family:Arial,sans-serif;padding-bottom:125px;
+ font-family:Arial,sans-serif;padding-bottom:115px;
 }
 .topbar{height:12px;background:#101010}
-main{padding:15px 18px}
-h1{text-align:center;font-size:29px;margin:28px 0 35px}
-.info{display:flex;justify-content:space-between;font-size:20px}
-.letter{text-align:center;font-size:68px;font-weight:bold;margin:38px 0}
-.instruction{text-align:center;font-size:19px;margin-bottom:28px}
-.answers{display:grid;gap:13px}
+main{padding:13px 16px}
+h1{text-align:center;font-size:29px;margin:25px 0 30px}
+.info{display:flex;justify-content:space-between;font-size:19px}
+.letter{text-align:center;font-size:68px;font-weight:bold;margin:34px 0}
+.instruction{text-align:center;font-size:18px;margin-bottom:24px}
+.answers{display:grid;gap:10px}
 .answer{
- min-height:73px;background:#292929;color:white;
- border:1px solid #555;border-radius:15px;font-size:23px;
+ min-height:65px;background:#292929;color:white;
+ border:1px solid #555;border-radius:13px;font-size:21px;
 }
 .answer.correct{background:#245536}
 .answer.wrong{background:#622929}
 .answer:disabled{opacity:1}
 .message{text-align:center;margin-top:14px;font-size:16px}
 .bottom{
- position:fixed;bottom:12px;left:0;right:0;
+ position:fixed;bottom:10px;left:0;right:0;
  display:grid;grid-template-columns:1fr 1fr;
- gap:9px;padding:0 12px;background:#101010;
+ gap:7px;padding:0 10px;background:#101010;
 }
 .nav{
- height:76px;background:#292929;color:white;
- border:1px solid #555;border-radius:15px;font-size:17px;
+ height:68px;background:#292929;color:white;
+ border:1px solid #555;border-radius:13px;
+ font-size:13px;padding:3px;white-space:nowrap;
 }
-.nav span{display:block;font-size:21px;margin-bottom:4px}
+.nav span{display:block;font-size:19px;margin-bottom:3px}
 .modal-bg{
  display:none;position:fixed;inset:0;background:#000b;
  align-items:center;justify-content:center;padding:18px;z-index:5;
@@ -52,6 +54,10 @@ h1{text-align:center;font-size:29px;margin:28px 0 35px}
 .modal button{
  padding:11px;background:#444;color:white;
  border:1px solid #777;border-radius:9px;font-size:15px;margin:5px;
+}
+.modal button.green{
+ display:block;width:100%;background:#198b42;
+ border-color:#198b42;color:white;margin:10px 0;
 }
 </style>
 </head>
@@ -73,7 +79,7 @@ h1{text-align:center;font-size:29px;margin:28px 0 35px}
 
 <div class="bottom">
  <button class="nav" onclick="home()"><span>🏠</span>Bosh sahifa</button>
- <button class="nav" onclick="subscribe()"><span>📢</span>Kanalga obuna bo‘lish</button>
+ <button class="nav" onclick="subscribe()"><span>📢</span>Kanalga obuna bo‘ling</button>
  <button class="nav" onclick="invite()"><span>👥</span>Odam taklif qilish</button>
  <button class="nav" onclick="withdraw()"><span>💰</span>Pul yechish</button>
 </div>
@@ -87,7 +93,7 @@ h1{text-align:center;font-size:29px;margin:28px 0 35px}
 </div>
 
 <script>
-const CHANNEL_URL="https://t.me/CHANNEL_USERNAME";
+const CHANNEL_URL="https://t.me/yosinbek_abdullayev";
 const BOT_USERNAME="BOT_USERNAME";
 
 const rounds=[
@@ -145,7 +151,11 @@ async function api(url,method="GET",data={}){
 }
 
 async function loadBalance(){
- try{const d=await api("/api/balance");bonus=Number(d.balance)||0;updateScore()}catch(e){}
+ try{
+  const d=await api("/api/balance");
+  bonus=Number(d.balance)||0;
+  updateScore();
+ }catch(e){}
 }
 function updateScore(){$("score").textContent=score+bonus}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
@@ -156,11 +166,13 @@ function render(){
  $("letter").textContent=q[0];
  $("message").textContent="";
  $("answers").innerHTML="";
- locked=false;updateScore();
+ locked=false;
+ updateScore();
 
  shuffle([{text:q[1],correct:true},{text:q[2],correct:false}]).forEach(o=>{
   const b=document.createElement("button");
-  b.className="answer";b.textContent=o.text;
+  b.className="answer";
+  b.textContent=o.text;
   b.onclick=()=>choose(b,o.correct);
   $("answers").appendChild(b);
  });
@@ -170,14 +182,26 @@ function choose(btn,correct){
  if(locked)return;
  locked=true;
  document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
- if(correct){score+=2;btn.classList.add("correct");$("message").textContent="To‘g‘ri! +2 ball"}
- else{score-=1;btn.classList.add("wrong");$("message").textContent="Noto‘g‘ri! -1 ball"}
+ if(correct){
+  score+=2;
+  btn.classList.add("correct");
+  $("message").textContent="To‘g‘ri! +2 ball";
+ }else{
+  score-=1;
+  btn.classList.add("wrong");
+  $("message").textContent="Noto‘g‘ri! -1 ball";
+ }
  updateScore();
+
  setTimeout(()=>{
   index++;
   if(index===15){
-   if(round===0){round=1;index=0;$("message").textContent="2-aylanish boshlandi!";setTimeout(render,700)}
-   else finish();
+   if(round===0){
+    round=1;
+    index=0;
+    $("message").textContent="2-aylanish boshlandi!";
+    setTimeout(render,700);
+   }else finish();
   }else render();
  },850);
 }
@@ -187,64 +211,103 @@ function finish(){
  $("answers").innerHTML="";
  $("message").textContent="O‘yin tugadi! Ball: "+(score+bonus);
  const b=document.createElement("button");
- b.className="answer";b.textContent="Qayta boshlash";
- b.onclick=home;$("answers").appendChild(b);
+ b.className="answer";
+ b.textContent="Qayta boshlash";
+ b.onclick=home;
+ $("answers").appendChild(b);
 }
-function home(){round=0;index=0;score=0;render();window.scrollTo(0,0)}
-function show(t,h){$("modalTitle").textContent=t;$("modalContent").innerHTML=h;$("modal").style.display="flex"}
-function closeModal(){$("modal").style.display="none"}
+
+function home(){
+ round=0;
+ index=0;
+ score=0;
+ render();
+ window.scrollTo(0,0);
+}
+
+function show(t,h){
+ $("modalTitle").textContent=t;
+ $("modalContent").innerHTML=h;
+ $("modal").style.display="flex";
+}
+function closeModal(){
+ $("modal").style.display="none";
+}
 
 function subscribe(){
- if(CHANNEL_URL.includes("CHANNEL_USERNAME")){show("Kanalga obuna","Kanal havolasini kodga kiriting.");return}
- window.open(CHANNEL_URL,"_blank");
- show("Obunani tekshirish","<p>Kanalga obuna bo‘ling.</p><button id='verify'>Tekshirish</button><p id='status'></p>");
+ show(
+  "Kanalga obuna bo‘ling",
+  "<p style='text-align:center;font-size:18px'>@yosinbek_abdullayev</p>"+
+  "<button id='join' style='display:block;width:100%;margin:8px 0'>📢 Obuna bo‘lish</button>"+
+  "<button id='verify' style='display:block;width:100%;margin:8px 0'>✅ Tekshirish</button>"+
+  "<p id='status' style='text-align:center'></p>"
+ );
+
+ $("join").onclick=()=>{
+  window.open(CHANNEL_URL,"_blank");
+ };
+
  $("verify").onclick=async()=>{
+  $("status").textContent="Tekshirilmoqda...";
   try{
    const d=await api("/api/claim-subscription","POST",{});
    $("status").textContent=d.awarded?"+5 ball!":"Bonus avval olingan";
    await loadBalance();
-  }catch(e){$("status").textContent=e.message}
+  }catch(e){
+   $("status").textContent=e.message;
+  }
  };
 }
+
 function invite(){
  const user=window.Telegram?.WebApp?.initDataUnsafe?.user;
  const link="https://t.me/"+BOT_USERNAME+"?start=ref_"+(user?.id||"");
- show("Odam taklif qilish","<p>Havolangiz:</p><input id='refLink' readonly><button id='copy'>Nusxalash</button><button id='share'>Ulashish</button>");
+
+ show(
+  "Odam taklif qilish",
+  "<p>Havolangiz:</p>"+
+  "<input id='refLink' readonly>"+
+  "<button id='copy' style='display:block;width:100%;margin:8px 0'>📋 Nusxalash</button>"+
+  "<button id='share' style='display:block;width:100%;margin:8px 0'>👥 Ulashish</button>"
+ );
+
  $("refLink").value=link;
- $("copy").onclick=()=>navigator.clipboard.writeText(link).then(()=>alert("Nusxalandi"));
- $("share").onclick=()=>window.open("https://t.me/share/url?url="+encodeURIComponent(link),"_blank");
-}
-function withdraw(){
- show("Pul yechish","<input id='amount' type='number' placeholder='Summa'><input id='card' placeholder='Karta raqami'><button id='send'>So‘rov yuborish</button><p id='status'></p>");
- $("send").onclick=async()=>{
-  const amount=Number($("amount").value),card=$("card").value.trim();
-  if(amount<=0||!card){$("status").textContent="Ma’lumotlarni kiriting";return}
-  try{
-   const d=await api("/api/withdraw","POST",{amount,card});
-   $("status").textContent=d.message||"So‘rov yuborildi";
-  }catch(e){$("status").textContent=e.message}
+
+ $("copy").onclick=()=>{
+  navigator.clipboard.writeText(link).then(()=>alert("Nusxalandi"));
+ };
+
+ $("share").onclick=()=>{
+  window.open("https://t.me/share/url?url="+encodeURIComponent(link),"_blank");
  };
 }
-render();loadBalance();
+
+function withdraw(){
+ show(
+  "Pul yechish",
+  "<input id='amount' type='number' placeholder='Summa'>"+
+  "<input id='card' type='text' inputmode='numeric' maxlength='19' placeholder='Plastik karta raqami'>"+
+  "<button id='send' class='green'>Pul chiqarish</button>"+
+  "<p id='status'></p>"
+ );
+
+ $("card").addEventListener("input",()=>{
+  let digits=$("card").value.replace(/\D/g,"").slice(0,16);
+  $("card").value=digits.replace(/(.{4})/g,"$1 ").trim();
+ });
+
+ $("send").onclick=()=>{
+  const digits=$("card").value.replace(/\D/g,"");
+  if(digits.length!==16){
+   $("status").textContent="16 ta raqam kiriting";
+   return;
+  }
+  $("status").textContent="Pul chiqarish xizmati ulanmagan.";
+ };
+}
+
+render();
+loadBalance();
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
- 
-
-
