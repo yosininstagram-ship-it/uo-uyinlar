@@ -4,333 +4,428 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07111b">
-<title>U Õ UYINLAR 🎄</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U Õ UYINLAR</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#07111b;color:white;
- font-family:Arial,sans-serif;padding-bottom:90px;
+ margin:0;background:#101010;color:white;
+ font-family:Arial,sans-serif;padding-bottom:90px
 }
 header{
- text-align:center;padding:20px 10px 12px;
- font-size:25px;font-weight:bold;
+ text-align:center;padding:20px;
+ font-size:29px;font-weight:bold
 }
-.subtitle{color:#b9d7e8;text-align:center;font-size:14px}
-.top{
- display:flex;justify-content:space-between;
- padding:12px 16px;background:#102234;
- margin:12px;border-radius:12px;
-}
-main{padding:12px;max-width:500px;margin:auto}
+.page{display:none;padding:16px}
+.page.active{display:block}
 .card{
- background:#102234;border-radius:15px;
- padding:18px;margin:12px 0;text-align:center;
+ background:#292929;border-radius:18px;
+ padding:20px;margin-bottom:15px
 }
-h2{margin-top:5px}
+h2{text-align:center;font-size:25px}
+.small{text-align:center;color:#aaa}
 button{
- border:0;border-radius:10px;padding:13px;
- font-size:16px;font-weight:bold;cursor:pointer;
+ border:0;border-radius:12px;padding:15px;
+ color:white;font-size:16px;font-weight:bold;
+ cursor:pointer
 }
-.play{
- background:#16a34a;color:white;
- font-size:27px;padding:19px 55px;
- margin:25px auto;display:block;
+.start{
+ width:100%;background:#159447;
+ font-size:21px;margin-top:20px
 }
-.choice{
- display:block;width:100%;margin:12px 0;
- background:#20364b;color:white;
+.answer{
+ display:block;width:100%;background:#292929;
+ margin:12px 0;text-align:left;font-size:19px
 }
-.choice.correct{background:#245536}
-.choice.wrong{background:#622929}
-.green{background:#16a34a;color:white}
-.blue{background:#17618a;color:white}
-.gray{background:#394b5b;color:white}
-input{
- width:100%;padding:14px;margin:10px 0;
- border:1px solid #456078;border-radius:9px;
- background:#07111b;color:white;font-size:16px;
+.answer.correct{background:#245536!important}
+.answer.wrong{background:#622929!important}
+.answer:disabled{opacity:1}
+.row{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;padding:12px 5px
 }
-.nav{
+#level{font-size:17px}
+#scoreTop{
+ color:#ffd34d;font-size:18px;font-weight:bold;
+ white-space:nowrap
+}
+#timer{
+ color:#35d878;font-size:19px;font-weight:bold;
+ white-space:nowrap
+}
+#result{
+ text-align:center;font-size:18px;font-weight:bold;
+ margin-top:18px
+}
+#result.good{color:#39d879}
+#result.bad{color:#ff5555}
+nav{
  position:fixed;bottom:0;left:0;width:100%;
- display:flex;justify-content:space-around;
- gap:5px;padding:9px 5px;
- background:#0d1c2a;border-top:1px solid #294258;
+ display:flex;background:#202020;padding:7px;gap:5px
 }
-.nav button{
- flex:1;font-size:11px;padding:12px 3px;
- background:#20364b;color:white;
+nav button{
+ flex:1;background:#292929;
+ font-size:12px;padding:13px 2px
 }
-.nav button.active{background:#17618a}
-.hidden{display:none!important}
-.modal{
- position:fixed;inset:0;background:#000b;
- display:flex;align-items:center;justify-content:center;
- padding:15px;z-index:10;
+nav button.active{background:#245536}
+input{
+ width:100%;padding:13px;border-radius:10px;
+ border:0;background:#eee;color:#111;font-size:16px
 }
-.modalbox{
- width:100%;max-width:420px;
- background:#102234;border-radius:16px;
- padding:20px;
-}
-.info{font-size:13px;color:#c1d2df;line-height:1.5}
-#feedback{min-height:25px;font-weight:bold}
-.progress{
- height:8px;background:#293d50;border-radius:10px;
- overflow:hidden;margin-top:15px;
-}
-#bar{height:100%;width:0;background:#16a34a}
 </style>
 </head>
 <body>
 
-<header>🎄 U Õ UYINLAR 🎮</header>
-<div class="subtitle">❄️ Yangi yil maxsus o‘yini ❄️</div>
+<header>🎮 U Õ UYINLAR</header>
 
-<div class="top">
- <span>🪙 Mening ballarim: <b id="score">0</b></span>
- <span>⏱ <b id="timer">10</b></span>
-</div>
-
-<main>
- <section id="welcome" class="card">
+<section id="home" class="page active">
+ <div class="card">
   <h2>SO‘Z O‘YINI</h2>
-  <p>O‘yinni boshlash uchun PLAY tugmasini bosing!</p>
-  <button class="play" onclick="beginGame()">▶ PLAY</button>
- </section>
+  <p class="small">Bilimingizni sinab ko‘ring!</p>
+  <button class="start" onclick="startGame()">
+   🎮 O‘YINNI BOSHLASH
+  </button>
+ </div>
+</section>
 
- <section id="game" class="card hidden">
-  <div id="level">1-daraja</div>
-  <div id="number">1 / 24</div>
-  <h2 id="letter">A</h2>
-  <p>To‘g‘ri yozilgan so‘zni tanlang:</p>
-  <div id="choices"></div>
-  <div id="feedback"></div>
-  <div class="progress"><div id="bar"></div></div>
- </section>
+<section id="game" class="page">
+ <div class="row">
+  <b id="level">1-DARAJA</b>
+  <b id="scoreTop">🪙 0 ball</b>
+  <span id="timer">⏱ 15</span>
+ </div>
 
- <section id="finished" class="card hidden">
-  <h2>🎉 O‘yin tugadi!</h2>
-  <p>Jami ballaringiz:</p>
-  <h1 id="finalScore">0</h1>
-  <button class="green" onclick="beginGame()">Qayta o‘ynash</button>
- </section>
-</main>
+ <p id="progress" class="small">1 / 24</p>
 
-<div class="nav">
- <button onclick="goHome()">🏠<br>Bosh sahifa</button>
- <button onclick="openModal('channelModal')">📢<br>Obuna</button>
- <button onclick="openModal('inviteModal')">👥<br>Taklif</button>
- <button onclick="openModal('withdrawModal')">💰<br>Pul yechish</button>
-</div>
+ <div class="card">
+  <h2>Qaysi so‘z to‘g‘ri yozilgan?</h2>
+  <button class="answer" id="a" onclick="answer(0)"></button>
+  <button class="answer" id="b" onclick="answer(1)"></button>
+  <p id="result"></p>
+ </div>
+</section>
 
-<!-- OBUNA -->
-<div id="channelModal" class="modal hidden">
- <div class="modalbox">
+<section id="channel" class="page">
+ <div class="card">
   <h2>📢 Kanalga obuna</h2>
-  <p>@yosinbek_abdullayev kanaliga obuna bo‘ling.</p>
-  <button class="blue" onclick="window.open('https://t.me/yosinbek_abdullayev','_blank')">Obuna bo‘lish</button>
-  <p class="info">Obunani tekshirish va ball berish server orqali ulanadi.</p>
-  <button class="gray" onclick="closeModals()">Yopish</button>
+  <p class="small">Kanalimizga obuna bo‘ling!</p>
+  <button class="start"
+   onclick="window.open('https://t.me/yosinbek_abdullayev','_blank')">
+   Obuna bo‘lish
+  </button>
+  <button class="answer"
+   onclick="alert('Haqiqiy obuna tekshiruvi uchun Telegram bot serveri kerak.')">
+   Tekshirish
+  </button>
  </div>
-</div>
+</section>
 
-<!-- TAKLIF -->
-<div id="inviteModal" class="modal hidden">
- <div class="modalbox">
-  <h2>👥 Do‘stlarni taklif qilish</h2>
-  <p>O‘yinni do‘stlaringizga ulashing!</p>
-  <input id="inviteLink" readonly value="https://t.me/UO_UYINLAR_BOT">
-  <button class="green" onclick="copyInvite()">🔗 Havolani nusxalash</button>
-  <button class="blue" onclick="shareInvite()">Ulashish</button>
-  <p class="info">Takliflar uchun ball hisoblash serverga ulangandan keyin ishlaydi.</p>
-  <button class="gray" onclick="closeModals()">Yopish</button>
+<section id="invite" class="page">
+ <div class="card">
+  <h2>👥 Do‘st taklif qilish</h2>
+  <p class="small">Do‘stlaringizni o‘yinga taklif qiling!</p>
+  <input id="link" value="https://t.me/UO_UYINLAR_BOT" readonly>
+  <button class="start" onclick="shareLink()">Ulashish</button>
+  <button class="answer" onclick="copyLink()">Havolani nusxalash</button>
  </div>
-</div>
+</section>
 
-<!-- PUL YECHISH -->
-<div id="withdrawModal" class="modal hidden">
- <div class="modalbox">
-  <h2>💰 Pul yechish</h2>
-  <p>🪙 Mavjud ballaringiz: <b id="withdrawScore">0</b></p>
-
-  <label>Karta raqami (16 ta raqam)</label>
-  <input id="cardNumber" type="text" inputmode="numeric"
-   maxlength="19" placeholder="0000 0000 0000 0000"
-   oninput="formatCard(this)">
-
-  <label>Necha ball yechmoqchisiz?</label>
-  <input id="withdrawAmount" type="number"
-   min="1" max="350" placeholder="Maksimal 350 ball">
-
-  <p class="info">Maksimal yechish miqdori: <b>350 ball</b>.</p>
-  <button class="green" style="width:100%" onclick="requestWithdraw()">Pul chiqarish</button>
-  <p id="withdrawMessage" class="info"></p>
-  <button class="gray" onclick="closeModals()">Yopish</button>
+<section id="rating" class="page">
+ <div class="card">
+  <h2>🏆 REYTING</h2>
+  <div id="ranking"></div>
+  <p class="small">Hozircha shu qurilmadagi natijalar ko‘rinadi.</p>
  </div>
-</div>
+</section>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">🏠<br>Bosh sahifa</button>
+ <button onclick="showPage('channel',this)">📢<br>Kanal</button>
+ <button onclick="showPage('invite',this)">👥<br>Taklif</button>
+ <button onclick="showPage('rating',this)">🏆<br>Reyting</button>
+</nav>
 
 <script>
-let score=0;
-let current=0;
-let timer=null;
-let timeLeft=10;
-let answered=false;
+
+// BALLNI BOSHLANG‘ICH 0 GA O‘RNATISH
+if(localStorage.getItem("uo_score_reset_v4")!=="yes"){
+ localStorage.setItem("uo_score","0");
+ localStorage.setItem("uo_score_reset_v4","yes");
+}
+
+let score=Number(localStorage.getItem("uo_score")||0);
+
+let player=localStorage.getItem("uo_player");
+if(!player){
+ player=prompt("Ismingizni kiriting:")||"O‘yinchi";
+ localStorage.setItem("uo_player",player);
+}
+
+// 1-DARAJA: ESKI 4-DARAJA
+// 2-DARAJA: ESKI 3-DARAJA
+// 3-DARAJA: ESKI 2-DARAJA
+// 4-DARAJA: ESKI 1-DARAJA
 
 const questions=[
-["A","Arra","Ara"],
-["B","Baliq","Balq"],
-["D","Daraxt","Daraht"],
-["E","Eshik","Eshek"],
-["F","Fonar","Fanar"],
-["H","Hayot","Hoyat"],
-["I","Ilon","Ilan"],
-["J","Jo‘ja","Juja"],
-["L","Limon","Liman"],
-["M","Murojaat","Murojat"],
-["N","Nima","Nma"],
-["O","Olov","Olof"],
-["Q","Qalam","Qolam"],
-["S","Sartarosh","Sardarosh"],
-["T","Telefon","Telafon"],
-["U","Uzum","Uzzum"],
-["V","Vatan","Vatand"],
-["X","Xurmo","Xurma"],
-["Y","Yulduz","Yuldiz"],
-["Z","Zanjir","Zanjr"],
-["O‘","O‘tkir","O‘ktir"],
-["G‘","G‘alaba","G‘alabaа"],
-["Sh","Shahar","Shaxar"],
-["Ch","Chiroq","Chirog"]
+ ["Leksikografiya","Leksikografiyya"],
+ ["Lingvokulturologiya","Lingvokultrologiya"],
+ ["Frazeologiya","Frazelogiya"],
+ ["Etnolingvistika","Etnolingvistikka"],
+ ["Psixolingvistika","Psixolingvistikka"],
+ ["Konstitutsiyaviy","Konstitutsionaviy"],
+
+ ["Muvofiqlashtirish","Muvofiqlashtirsh"],
+ ["Takomillashtirish","Takomilashtirish"],
+ ["Istiqbol","Istiqqbol"],
+ ["Tabaqalashtirish","Tabaqalashtrish"],
+ ["Differensiallashtirish","Diferensiallashtirish"],
+ ["Sotsiolingvistika","Sotsiolingvistikka"],
+
+ ["Mas’uliyat","Masuliyat"],
+ ["Mutaassib","Mutassib"],
+ ["Muassasa","Muasa"],
+ ["Ehtirom","Extirom"],
+ ["Xushmuomala","Hushmuomala"],
+ ["Shafqatsizlik","Shavqatsizlik"],
+
+ ["Muvaffaqiyat","Muvafaqiyat"],
+ ["Mutaxassis","Mutahassis"],
+ ["Tashabbus","Tashabus"],
+ ["Tafakkur","Tafakur"],
+ ["Mashaqqat","Mashaqat"],
+ ["Taalluqli","Taaluqli"]
 ];
 
-function show(id){
- document.getElementById(id).classList.remove("hidden");
+let index=0;
+let seconds=15;
+let clock=null;
+let locked=false;
+
+function saveScore(){
+ localStorage.setItem("uo_score",score);
 }
-function hide(id){
- document.getElementById(id).classList.add("hidden");
+
+function showPage(id,btn){
+ clearInterval(clock);
+
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ btn.classList.add("active");
+
+ if(id==="rating")renderRanking();
 }
-function openModal(id){show(id)}
-function closeModals(){
- document.querySelectorAll(".modal").forEach(x=>x.classList.add("hidden"));
+
+function startGame(){
+ index=0;
+ locked=false;
+
+ document.getElementById("scoreTop").textContent=
+ "🪙 "+score+" ball";
+
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ document.getElementById("game").classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.remove("active");
+ });
+
+ document.querySelectorAll("nav button")[0].classList.add("active");
+
+ loadQuestion();
 }
-function updateScore(){
- document.getElementById("score").textContent=score;
- document.getElementById("withdrawScore").textContent=score;
-}
-function goHome(){
- clearInterval(timer);
- hide("game");hide("finished");show("welcome");
- document.getElementById("timer").textContent="10";
-}
-function beginGame(){
- score=0;current=0;
- updateScore();
- hide("welcome");hide("finished");show("game");
- nextQuestion();
-}
-function nextQuestion(){
- clearInterval(timer);
- if(current>=questions.length){
-  hide("game");show("finished");
-  document.getElementById("finalScore").textContent=score;
+
+function loadQuestion(){
+
+ if(index>=questions.length){
+  clearInterval(clock);
+  alert("O‘yin tugadi! Jami ball: "+score);
+  showPage("rating",document.querySelectorAll("nav button")[3]);
   return;
  }
- answered=false;
- timeLeft=10;
- document.getElementById("timer").textContent=timeLeft;
- document.getElementById("letter").textContent=questions[current][0];
- document.getElementById("number").textContent=(current+1)+" / "+questions.length;
- document.getElementById("level").textContent=
- current<6?"1-daraja: Qiyin":
- current<12?"2-daraja: Juda qiyin":
- current<18?"3-daraja: Ekspert":"4-daraja: Olimlar darajasi";
- document.getElementById("feedback").textContent="";
- document.getElementById("bar").style.width=(current/questions.length*100)+"%";
 
- let correct=questions[current][1];
- let wrong=questions[current][2];
- let options=Math.random()<0.5?[correct,wrong]:[wrong,correct];
- let box=document.getElementById("choices");
- box.innerHTML="";
- options.forEach(word=>{
-  let b=document.createElement("button");
-  b.className="choice";
-  b.textContent=word;
-  b.onclick=()=>answer(word===correct,b);
-  box.appendChild(b);
+ locked=false;
+ seconds=15;
+
+ let q=questions[index];
+
+ document.getElementById("level").textContent=
+ (Math.floor(index/6)+1)+"-DARAJA";
+
+ document.getElementById("progress").textContent=
+ (index+1)+" / "+questions.length;
+
+ let options=Math.random()<0.5?[0,1]:[1,0];
+
+ document.getElementById("a").textContent=q[options[0]];
+ document.getElementById("b").textContent=q[options[1]];
+
+ ["a","b"].forEach(id=>{
+  let el=document.getElementById(id);
+  el.className="answer";
+  el.disabled=false;
  });
- timer=setInterval(()=>{
-  timeLeft--;
-  document.getElementById("timer").textContent=timeLeft;
-  if(timeLeft<=0){
-   clearInterval(timer);
-   answer(false,null,true);
+
+ let result=document.getElementById("result");
+ result.textContent="";
+ result.className="";
+
+ document.getElementById("scoreTop").textContent=
+ "🪙 "+score+" ball";
+
+ updateTimer();
+
+ clearInterval(clock);
+
+ clock=setInterval(()=>{
+  seconds--;
+  updateTimer();
+
+  if(seconds<=0){
+   clearInterval(clock);
+   finishAnswer(-1,true);
   }
  },1000);
 }
-function answer(correct,button,timeout=false){
- if(answered)return;
- answered=true;
- clearInterval(timer);
- let correctWord=questions[current][1];
- document.querySelectorAll(".choice").forEach(b=>{
-  b.disabled=true;
-  if(b.textContent===correctWord)b.classList.add("correct");
-  else if(b===button)b.classList.add("wrong");
- });
- if(correct){
+
+function updateTimer(){
+ document.getElementById("timer").textContent="⏱ "+seconds;
+}
+
+function answer(n){
+ if(locked)return;
+
+ let q=questions[index];
+ let selected=document.getElementById(n===0?"a":"b").textContent;
+
+ if(selected===q[0]){
+  finishAnswer(n,false);
+ }else{
+  finishAnswer(-1,false,n);
+ }
+}
+
+function finishAnswer(choice,timeout,selectedIndex){
+
+ if(locked)return;
+
+ locked=true;
+ clearInterval(clock);
+
+ let result=document.getElementById("result");
+
+ if(choice>=0){
+
+  let selectedId=choice===0?"a":"b";
+  document.getElementById(selectedId).classList.add("correct");
+
   score+=2;
-  document.getElementById("feedback").textContent="✅ To‘g‘ri! +2 ball";
+  result.textContent="To‘g‘ri! +2 ball";
+  result.className="good";
+
  }else{
+
+  if(selectedIndex!==undefined){
+   let wrongId=selectedIndex===0?"a":"b";
+   document.getElementById(wrongId).classList.add("wrong");
+  }
+
   score=Math.max(0,score-1);
-  document.getElementById("feedback").textContent=
-  timeout?"⏰ Vaqt tugadi! To‘g‘ri javob: "+correctWord:
-  "❌ Xato! To‘g‘ri javob: "+correctWord;
+
+  result.textContent=timeout?
+   "Vaqt tugadi! −1 ball":
+   "Xato! −1 ball";
+
+  result.className="bad";
  }
- updateScore();
- setTimeout(()=>{current++;nextQuestion()},1200);
+
+ saveScore();
+
+ document.getElementById("scoreTop").textContent=
+ "🪙 "+score+" ball";
+
+ document.getElementById("a").disabled=true;
+ document.getElementById("b").disabled=true;
+
+ setTimeout(()=>{
+  index++;
+  loadQuestion();
+ },1200);
 }
-function formatCard(el){
- let v=el.value.replace(/\D/g,"").slice(0,16);
- el.value=v.replace(/(\d{4})(?=\d)/g,"$1 ");
-}
-function requestWithdraw(){
- let card=document.getElementById("cardNumber").value.replace(/\D/g,"");
- let amount=Number(document.getElementById("withdrawAmount").value);
- let msg=document.getElementById("withdrawMessage");
- if(card.length!==16){
-  msg.textContent="Karta raqami 16 ta raqamdan iborat bo‘lishi kerak.";
-  return;
- }
- if(!Number.isInteger(amount)||amount<1||amount>350){
-  msg.textContent="1 dan 350 ballgacha miqdor kiriting.";
-  return;
- }
- if(amount>score){
-  msg.textContent="Sizda buncha ball mavjud emas.";
-  return;
- }
- msg.textContent="Pul chiqarish hozircha serverga ulanmagan. So‘rov yuborilmadi.";
-}
-function copyInvite(){
- let link=document.getElementById("inviteLink").value;
- if(navigator.clipboard){
-  navigator.clipboard.writeText(link).then(()=>alert("Havola nusxalandi!"));
+
+function renderRanking(){
+
+ let list=JSON.parse(localStorage.getItem("uo_players")||"[]");
+
+ let old=list.find(x=>x.name===player);
+
+ if(old){
+  old.score=score;
  }else{
-  document.getElementById("inviteLink").select();
-  document.execCommand("copy");
-  alert("Havola nusxalandi!");
+  list.push({name:player,score:score});
+ }
+
+ list.sort((a,b)=>b.score-a.score);
+
+ localStorage.setItem("uo_players",JSON.stringify(list));
+
+ document.getElementById("ranking").innerHTML=
+ list.map((p,i)=>`
+  <div class="row">
+   <b>${["🥇","🥈","🥉"][i]||"🏅"} ${safe(p.name)}</b>
+   <b>${p.score} ball</b>
+  </div>
+ `).join("");
+}
+
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function shareLink(){
+ let url="https://t.me/UO_UYINLAR_BOT";
+
+ if(navigator.share){
+  navigator.share({
+   title:"UO UYINLAR",
+   text:"UO UYINLAR o‘yiniga qo‘shiling!",
+   url:url
+  }).catch(()=>{});
+ }else{
+  copyLink();
  }
 }
-function shareInvite(){
- let link=document.getElementById("inviteLink").value;
- if(navigator.share){
-  navigator.share({title:"U Õ UYINLAR",text:"O‘yinga qo‘shiling!",url:link});
- }else copyInvite();
+
+function copyLink(){
+ let url="https://t.me/UO_UYINLAR_BOT";
+
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(url)
+  .then(()=>alert("Havola nusxalandi!"))
+  .catch(()=>alert(url));
+ }else{
+  alert(url);
+ }
 }
-updateScore();
+
+document.getElementById("scoreTop").textContent=
+ "🪙 "+score+" ball";
+
+renderRanking();
+
 </script>
 </body>
 </html>
